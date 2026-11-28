@@ -43,14 +43,34 @@
 
     <div class="renovation-showcase-list">
       <% renovationPairs.forEach(pair => { %>
-        <article class="renovation-showcase-pair">
+        <article
+          class="renovation-showcase-pair"
+          data-construction-gallery-grid
+          aria-label="Thư viện ảnh <%= pair.title %> trước và sau thi công"
+        >
           <figure class="renovation-showcase-media">
-            <img src="<%= pair.before %>" alt="<%= pair.beforeAlt %>" loading="lazy" decoding="async" width="1672" height="941" />
-            <figcaption>Trước thi công</figcaption>
+            <a
+              href="<%= pair.before %>"
+              data-project-gallery-tile
+              data-gallery-src="<%= pair.before %>"
+              data-gallery-alt="<%= pair.beforeAlt %>"
+              aria-label="Mở ảnh <%= pair.beforeAlt %>"
+            >
+              <img src="<%= pair.before %>" alt="<%= pair.beforeAlt %>" loading="lazy" decoding="async" width="1672" height="941" />
+              <figcaption>Trước thi công</figcaption>
+            </a>
           </figure>
           <figure class="renovation-showcase-media">
-            <img src="<%= pair.after %>" alt="<%= pair.afterAlt %>" loading="lazy" decoding="async" width="1672" height="941" />
-            <figcaption>Sau thi công</figcaption>
+            <a
+              href="<%= pair.after %>"
+              data-project-gallery-tile
+              data-gallery-src="<%= pair.after %>"
+              data-gallery-alt="<%= pair.afterAlt %>"
+              aria-label="Mở ảnh <%= pair.afterAlt %>"
+            >
+              <img src="<%= pair.after %>" alt="<%= pair.afterAlt %>" loading="lazy" decoding="async" width="1672" height="941" />
+              <figcaption>Sau thi công</figcaption>
+            </a>
           </figure>
           <div class="renovation-showcase-pair-copy">
             <h3><%= pair.title %></h3>

@@ -6666,6 +6666,13 @@ main .surface-finish-section .surface-finish-title {
   width: 100%;
 }
 
+.renovation-showcase-media > [data-project-gallery-tile] {
+  display: block;
+  height: 100%;
+  position: relative;
+  width: 100%;
+}
+
 .renovation-showcase-media figcaption {
   background: rgba(255, 255, 255, 0.94);
   border-radius: 5px;
