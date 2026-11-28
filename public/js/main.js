@@ -2844,11 +2844,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="project-gallery-lightbox-control next" data-project-grid-lightbox-next aria-label="Ảnh tiếp theo">
               <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
-            <div class="project-gallery-lightbox-tools" aria-label="Điều khiển phóng to ảnh">
-              <button type="button" data-project-grid-lightbox-zoom-out aria-label="Thu nhỏ ảnh">−</button>
-              <button type="button" data-project-grid-lightbox-zoom-reset aria-label="Đặt lại kích thước ảnh">1:1</button>
-              <button type="button" data-project-grid-lightbox-zoom-in aria-label="Phóng to ảnh">+</button>
-            </div>
           </div>
         </div>`;
       document.body.append(modal);
@@ -2866,17 +2861,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target.closest('[data-project-grid-lightbox-next]')) {
           showProjectGalleryLightboxImage(projectGalleryIndex + 1, 1);
           return;
-        }
-        if (event.target.closest('[data-project-grid-lightbox-zoom-in]')) {
-          setProjectGalleryZoom(projectGalleryZoomScale + 0.5);
-          return;
-        }
-        if (event.target.closest('[data-project-grid-lightbox-zoom-out]')) {
-          setProjectGalleryZoom(projectGalleryZoomScale - 0.5);
-          return;
-        }
-        if (event.target.closest('[data-project-grid-lightbox-zoom-reset]')) {
-          setProjectGalleryZoom(1);
         }
       });
 
