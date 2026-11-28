@@ -18277,6 +18277,21 @@ body.project-gallery-lightbox-open {
   transition: none;
 }
 
+/* Keep construction lightbox images centered even when the source ratio is
+   narrower than the fullscreen stage. Both layers share one grid cell so the
+   swipe transition can still move them horizontally without left anchoring. */
+.project-gallery-lightbox--grid .project-gallery-lightbox-stage {
+  display: grid !important;
+  place-items: center !important;
+}
+
+.project-gallery-lightbox--grid .project-gallery-lightbox-stage > img {
+  grid-area: 1 / 1 !important;
+  align-self: center !important;
+  justify-self: center !important;
+  margin: 0 !important;
+}
+
 .project-gallery-lightbox--grid .project-gallery-lightbox-dialog>.project-gallery-lightbox-close {
   position: fixed;
   top: .75rem;
