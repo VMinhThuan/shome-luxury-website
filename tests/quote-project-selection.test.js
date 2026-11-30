@@ -37,6 +37,7 @@ function projectRows(options = {}) {
   let rows = [...projects.values()].filter(project => project.categories.includes(options.category));
   if (options.isHighlight === true) rows = rows.filter(project => project.highlight && project.active);
   if (options.status === 'published' || options.isVisible === true) rows = rows.filter(project => project.active);
+  if (options.sort === 'order') rows = rows.filter(project => project._id !== '6');
   const excluded = new Set((options.excludeIds || []).map(String));
   rows = rows.filter(project => !excluded.has(String(project._id)));
   return { projects: rows.map(project => ({ _id: project._id, title: project.title })) };

@@ -194,6 +194,7 @@ class QuotePageController {
     // means the administrator has chosen to show no projects for that menu.
     const configuredProjectIds = sections?.quoteProjects?.[targetCategory];
     if (Array.isArray(configuredProjectIds)) {
+      const category = await categoryService.getCategoryByIdOrSlug(targetCategory);
       const available = await projectService.getProjects({
         category: targetCategory,
         status: 'published',
@@ -203,6 +204,12 @@ class QuotePageController {
         compact: false
       });
       const byId = new Map((available.projects || []).map(project => [String(project._id), project]));
+      const missingConfiguredProjects = await Promise.all(configuredProjectIds
+        .filter(id => !byId.has(String(id)))
+        .map(id => projectService.getProjectByIdOrSlug(String(id), { includeHidden: false })));
+      missingConfiguredProjects
+        .filter(project => isPublishedProject(project) && isVisibleProject(project) && projectBelongsToCategory(project, category || { code: targetCategory }))
+        .forEach(project => byId.set(String(project._id), project));
       return configuredProjectIds
         .map(id => byId.get(String(id)))
         .filter(Boolean)
@@ -261,6 +268,12 @@ class QuotePageController {
       compact: false
     });
     const byId = new Map((available.projects || []).map(project => [String(project._id), project]));
+    const missingConfiguredProjects = await Promise.all(selectedIds
+      .filter(id => !byId.has(String(id)))
+      .map(id => projectService.getProjectByIdOrSlug(String(id), { includeHidden: false })));
+    missingConfiguredProjects
+      .filter(project => isPublishedProject(project) && isVisibleProject(project) && projectBelongsToCategory(project, category))
+      .forEach(project => byId.set(String(project._id), project));
     const selectedProjects = selectedIds.map(id => byId.get(id)).filter(Boolean);
     return {
       categoryCode: category.code,
@@ -291,7 +304,7 @@ class QuotePageController {
     const availableIds = new Set((available.projects || []).map(project => String(project._id)));
     if (selected && !availableIds.has(normalizedProjectId)) {
       const project = await projectService.getProjectByIdOrSlug(normalizedProjectId, { includeHidden: true });
-      let message = 'Chỉ có thể chọn công trình đã xuất bản và đang hiển thị trong menu này.';
+      let message = '';
       if (!project) {
         message = 'Công trình không tồn tại hoặc đã bị xóa.';
       } else if (!isPublishedProject(project)) {
@@ -301,7 +314,13 @@ class QuotePageController {
       } else if (!projectBelongsToCategory(project, category)) {
         message = 'Công trình đã xuất bản nhưng không thuộc menu báo giá này.';
       }
-      throw Object.assign(new Error(message), { status: 400, code: 'QUOTE_PROJECT_NOT_AVAILABLE' });
+      if (message) {
+        throw Object.assign(new Error(message), { status: 400, code: 'QUOTE_PROJECT_NOT_AVAILABLE' });
+      }
+      // The list query can miss a valid legacy record when its category or
+      // visibility field is stored in an older representation. Direct
+      // eligibility validation above is authoritative for this mutation.
+      availableIds.add(normalizedProjectId);
     }
 
     // Optimistic compare-and-set prevents two tabs from losing each other's
@@ -316,6 +335,13 @@ class QuotePageController {
       let selectedIds = hasConfiguredSelection
         ? (Array.isArray(quoteProjects[category.code]) ? [...new Set(quoteProjects[category.code].map(String))] : [])
         : await this.getLegacyQuoteProjectIds(category.code);
+
+      const missingSelectedProjects = await Promise.all(selectedIds
+        .filter(id => !availableIds.has(String(id)))
+        .map(id => projectService.getProjectByIdOrSlug(String(id), { includeHidden: false })));
+      missingSelectedProjects
+        .filter(project => isPublishedProject(project) && isVisibleProject(project) && projectBelongsToCategory(project, category))
+        .forEach(project => availableIds.add(String(project._id)));
 
       // Remove deleted, hidden, unpublished, or re-categorized projects from
       // the working set so stale IDs cannot consume one of the five slots.
