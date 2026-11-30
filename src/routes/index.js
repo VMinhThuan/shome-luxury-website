@@ -182,6 +182,8 @@ router.get('/api/admin/construction-galleries/:pageKey/:sectionKey/:imageId/down
 router.delete('/api/admin/construction-galleries/:pageKey/:sectionKey', authenticateAdmin, constructionGalleryController.removeAllImages);
 router.delete('/api/admin/construction-galleries/:pageKey/:sectionKey/:imageId', authenticateAdmin, constructionGalleryController.removeImage);
 router.get("/api/quote-page", quotePageController.getPublicContent.bind(quotePageController));
+router.get('/api/admin/quote-projects', authenticateAdmin, quotePageController.getAdminQuoteProjects.bind(quotePageController));
+router.patch('/api/admin/quote-projects/:projectId', authenticateAdmin, quotePageController.updateAdminQuoteProject.bind(quotePageController));
 router.put("/api/admin/quote-page", authenticateAdmin, quotePageController.updateContent.bind(quotePageController));
 router.get('/api/home-images', homeImageController.getPublicImages);
 router.get('/api/admin/home-images', authenticateAdmin, homeImageController.getAdminImages);

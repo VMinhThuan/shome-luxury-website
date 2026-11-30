@@ -1126,7 +1126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const headerContainer = document.querySelector('.site-header .header-container');
     const quoteHero = document.querySelector('.quote-page .quote-hero-carousel');
     const quoteHeroTrack = quoteHero?.querySelector('.quote-hero-slider-track');
-    const featuredSection = document.querySelector('.quote-page .quote-category-overview > .container');
+    const featuredSection = document.querySelector('.quote-page #cong-trinh-thiet-ke-moi > .container');
     const constructionImageSection = document.querySelector('.quote-page .quote-construction-image-section');
     if (!headerContainer || (!quoteHero && !featuredSection && !constructionImageSection)) return;
 

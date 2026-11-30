@@ -34,6 +34,7 @@ module.exports = {
     ],
     isVisible: true
   },
+  quoteProjects: {},
   brandVideo: {
     eyebrow: 'SHOME LUXURY',
     title: 'Đơn vị thiết kế & thi công nội thất uy tín',

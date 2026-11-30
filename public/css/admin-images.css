@@ -16,6 +16,8 @@
 }
 
 .image-admin-shell {
+  width: 100%;
+  min-width: 0;
   max-width: 1180px;
   margin: auto;
   padding: 28px 22px 60px
@@ -1690,6 +1692,12 @@
 
 .admin-quote-video-replace-actions button:hover { filter: brightness(.96); transform: translateY(-1px); }
 body.admin-quote-video-replace-open { overflow: hidden; }
+/* Project replacement uses the same compact dialog as the mobile-video flow. */
+.admin-quote-project-replace-modal[hidden] { display: none; }
+.admin-quote-project-replace-modal { position: fixed; z-index: 1101; inset: 0; display: grid; place-items: center; padding: 20px; }
+.admin-quote-project-replace-modal .admin-quote-video-replace-backdrop { position: absolute; inset: 0; background: rgba(31, 24, 17, .58); }
+.admin-quote-project-replace-modal .admin-quote-video-replace-dialog { position: relative; width: min(520px, 100%); padding: 28px; border: 1px solid #ead5b2; border-radius: 16px; background: #fffdf9; box-shadow: 0 24px 70px rgba(30, 20, 10, .25); }
+body.admin-quote-project-replace-open { overflow: hidden; }
 
 @keyframes adminQuoteVideoModalIn {
   from { opacity: 0; transform: translateY(8px) scale(.98); }

@@ -42,7 +42,7 @@
   <div class="content-cms-feedback" data-feedback aria-live="polite"></div>
   <section class="content-cms-table-wrap">
     <table class="content-cms-table">
-      <thead><tr><th>Ảnh</th><th>Tiêu đề</th><% if (workspaceIsProject) { %><th>Thông tin công trình</th><% } %><th>Danh mục</th><th>Thứ tự</th><th>Trạng thái</th><th>Cập nhật</th><th>Thao tác</th></tr></thead>
+    <thead><tr><th>Ảnh</th><th>Tiêu đề</th><% if (workspaceIsProject) { %><th>Thông tin công trình</th><% } %><th>Danh mục</th><% if (workspaceIsProject) { %><th data-project-quote-selection hidden>Hiển thị báo giá</th><% } %><th>Trạng thái</th><th>Cập nhật</th><th>Thao tác</th></tr></thead>
       <tbody data-table></tbody>
     </table>
     <div class="content-cms-empty" data-empty hidden>Chưa có công trình phù hợp.</div>
@@ -59,7 +59,6 @@
           <div class="content-cms-form-section-title project-only full">Thông tin công trình</div>
           <label class="full">Tên công trình *<input name="title" placeholder="Ví dụ: Mr Hiệp - Nam Từ Liêm - HN" required /></label>
           <label class="project-only">Menu con công trình<select name="category" multiple size="5" data-project-category aria-label="Menu con công trình"></select><small data-project-category-help>Có thể chọn một hoặc nhiều danh mục.</small></label>
-          <label class="project-only">Thứ tự hiển thị<input name="sortOrder" type="number" min="1" step="1" placeholder="1" /><small>Số nhỏ hơn sẽ hiển thị trước. Ví dụ: 1, 2, 3...</small></label>
           <label class="non-project-only">Danh mục<input name="categoryText" placeholder="Ví dụ: Giải pháp" /></label>
           <label class="project-hidden">Người đăng / tác giả<input name="author" /></label>
           <label class="project-hidden">Ngày hiển thị<input name="date" placeholder="dd/mm/yyyy" /></label>

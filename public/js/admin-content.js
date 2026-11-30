@@ -54,7 +54,7 @@
     const designProjectField = $('[data-design-project]');
     const MAX_GALLERY_IMAGES = 30;
     const GALLERY_UPLOAD_BATCH_SIZE = 5;
-    const state = { rows: [], categories: [], page: 1, totalPages: 1, dirty: false, thumbnailMeta: null, galleryMeta: [], pendingGalleryFiles: [], galleryUploading: false, category: root.dataset.category || '', filterCategory: '', requestedEditHandled: false };
+    const state = { rows: [], categories: [], page: 1, totalPages: 1, dirty: false, thumbnailMeta: null, galleryMeta: [], pendingGalleryFiles: [], galleryUploading: false, category: root.dataset.category || '', filterCategory: '', requestedEditHandled: false, quoteSelection: { max: 5, selectedIds: [], selectedProjects: [] } };
     let searchTimer = null;
 
     const applyContext = () => {
@@ -97,6 +97,14 @@
         projectCategoryHelp.textContent = isScopedProjectPage
           ? 'Danh mục đã được khóa theo menu con đang quản lý.'
           : 'Có thể chọn một hoặc nhiều danh mục.';
+      }
+      const quoteSelectionHeader = $('[data-project-quote-selection]');
+      const quoteContext = config.kind === 'project' && String(state.category || '').startsWith('tk-');
+      if (quoteSelectionHeader) {
+        quoteSelectionHeader.hidden = !quoteContext;
+        quoteSelectionHeader.textContent = quoteContext
+          ? `Hiển thị báo giá (${state.quoteSelection.selectedIds.length}/${state.quoteSelection.max})`
+          : 'Hiển thị báo giá';
       }
     };
 
@@ -213,18 +221,71 @@
     });
     empty.hidden = rows.length > 0;
     table.innerHTML = rows.map(row => {
-      const id = escapeHtml(idOf(row));
+      const rawId = idOf(row);
+      const id = escapeHtml(rawId);
       const image = row.thumbnail || row.image;
       const thumb = image ? `<img class="content-cms-thumb" src="${escapeHtml(image)}" alt="" loading="lazy">` : '<span class="content-cms-thumb-empty">Chưa có ảnh</span>';
       const published = row.isPublished !== false && row.status === 'published';
       const status = row.isClosed ? '<span class="content-cms-status is-closed">Đã đóng</span>' : published ? '<span class="content-cms-status is-published">Đã xuất bản</span>' : '<span class="content-cms-status is-draft">Bản nháp</span>';
-      const order = config.kind === 'project' && Number(row.sortOrder) > 0 ? Number(row.sortOrder) : '—';
       const editAction = config.kind === 'project'
         ? `<button type="button" data-edit="${id}">Sửa</button>`
         : `<button type="button" data-edit="${id}">Sửa</button>`;
       const projectMeta = config.kind === 'project' ? `<td>${projectMetaMarkup(row)}</td>` : '';
-      return `<tr><td>${thumb}</td><td>${escapeHtml(titleCaseVi(row.title || 'Chưa có tiêu đề'))}</td>${projectMeta}<td>${escapeHtml(categoryText(row))}</td><td>${order}</td><td>${status}</td><td>${formatDate(row.updatedAt || row.date)}</td><td><div class="content-cms-actions"><a href="${publicUrl(row)}" target="_blank" rel="noopener">Xem</a>${editAction}<button type="button" data-duplicate="${id}">Nhân bản</button><button type="button" data-publish="${id}" data-published="${published}">${published ? 'Ẩn' : 'Xuất bản'}</button><button type="button" class="danger" data-delete="${id}">Xóa</button></div></td></tr>`;
+      const quoteContext = config.kind === 'project' && String(state.category || '').startsWith('tk-');
+      const selected = state.quoteSelection.selectedIds.includes(rawId);
+      const selectable = published && row.isVisible !== false;
+      const quoteSelection = config.kind === 'project'
+        ? `<td class="content-cms-quote-selection-cell"${quoteContext ? '' : ' hidden'}><label class="content-cms-quote-selection"><input type="checkbox" data-quote-project="${id}" ${selected ? 'checked' : ''} ${selectable || selected ? '' : 'disabled'}><span>${selected ? 'Đã chọn' : 'Chọn'}</span></label><small class="content-cms-quote-selection-note">Tối đa ${state.quoteSelection.max} công trình</small></td>`
+        : '';
+      return `<tr><td>${thumb}</td><td>${escapeHtml(titleCaseVi(row.title || 'Chưa có tiêu đề'))}</td>${projectMeta}<td>${escapeHtml(categoryText(row))}</td>${quoteSelection}<td>${status}</td><td>${formatDate(row.updatedAt || row.date)}</td><td><div class="content-cms-actions"><a href="${publicUrl(row)}" target="_blank" rel="noopener">Xem</a>${editAction}<button type="button" data-duplicate="${id}">Nhân bản</button><button type="button" data-publish="${id}" data-published="${published}">${published ? 'Ẩn' : 'Xuất bản'}</button><button type="button" class="danger" data-delete="${id}">Xóa</button></div></td></tr>`;
     }).join('');
+  }
+
+  const isQuoteProjectContext = () => config.kind === 'project' && String(state.category || '').startsWith('tk-');
+
+  async function loadQuoteSelection() {
+    if (!isQuoteProjectContext()) {
+      state.quoteSelection = { max: 5, selectedIds: [], selectedProjects: [] };
+      return;
+    }
+    const result = await request(`/api/admin/quote-projects?categoryCode=${encodeURIComponent(state.category)}`);
+    state.quoteSelection = result.data || { max: 5, selectedIds: [], selectedProjects: [] };
+  }
+
+  async function toggleQuoteProject(input) {
+    const projectId = input.dataset.quoteProject;
+    const selected = input.checked;
+    input.disabled = true;
+    try {
+      let result;
+      try {
+        result = await request(`/api/admin/quote-projects/${encodeURIComponent(projectId)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ categoryCode: state.category, selected })
+        });
+      } catch (error) {
+        if (error.code !== 'QUOTE_PROJECT_LIMIT_REACHED' || !selected) throw error;
+        const projectsToReplace = error.data?.selectedProjects || state.quoteSelection.selectedProjects || [];
+        const replacementId = await window.shomeQuoteProjectReplacement?.open(projectsToReplace);
+        if (!replacementId) {
+          input.checked = false;
+          input.disabled = false;
+          return;
+        }
+        result = await request(`/api/admin/quote-projects/${encodeURIComponent(projectId)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ categoryCode: state.category, selected: true, replacementId })
+        });
+      }
+      state.quoteSelection = result.data || state.quoteSelection;
+      setFeedback(`Đã cập nhật công trình báo giá: ${state.quoteSelection.selectedIds.length}/${state.quoteSelection.max}.`);
+      applyContext();
+      renderRows();
+    } catch (error) {
+      input.checked = !selected;
+      setFeedback(error.message, true);
+      input.disabled = false;
+    }
   }
 
   function renderPagination() {
@@ -245,6 +306,8 @@
       state.categories = result.categories || [];
       state.totalPages = result.pagination?.totalPages || 1;
       renderCategoryOptions();
+      await loadQuoteSelection();
+      applyContext();
       renderRows();
       renderPagination();
       setFeedback(`${result.pagination?.totalItems || state.rows.length} nội dung`);
@@ -430,7 +493,6 @@
     } else setValue('categoryText', row?.category);
     setValue('author', row?.author);
     setValue('date', row?.date);
-    setValue('sortOrder', row?.sortOrder ?? 1);
     setValue('clientName', row?.clientName || row?.investor);
     setValue('location', row?.location);
     setValue('area', row?.area);
@@ -722,6 +784,11 @@
     }
   });
 
+  table.addEventListener('change', event => {
+    const quoteProject = event.target.closest('[data-quote-project]');
+    if (quoteProject) toggleQuoteProject(quoteProject);
+  });
+
   form.addEventListener('input', event => { state.dirty = true; if (event.target === imageUrl) setImagePreview(event.target.value); });
   $('[data-new-item]').addEventListener('click', () => openForm());
   $('[data-refresh]').addEventListener('click', load);
@@ -767,6 +834,7 @@
     state.filterCategory = '';
     state.page = 1;
     state.rows = [];
+    state.quoteSelection = { max: 5, selectedIds: [], selectedProjects: [] };
     state.requestedEditHandled = false;
     root.dataset.module = moduleKey;
     root.dataset.category = state.category;

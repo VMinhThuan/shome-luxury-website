@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title><%= title %></title><link rel="stylesheet" href="/css/style.css?v=6.8.154" /><link rel="stylesheet" href="/css/admin-image-header.css?v=1.0.0" /><link rel="stylesheet" href="/css/admin-images.css?v=1.1.11" /><link rel="stylesheet" href="/css/admin-images-pair.css?v=1.0.6" /><link rel="stylesheet" href="/css/admin-content.css?v=1.0.11" /><link rel="stylesheet" href="/css/admin-construction-galleries.css?v=1.0.3" />
+  <title><%= title %></title><link rel="stylesheet" href="/css/style.css?v=6.8.154" /><link rel="stylesheet" href="/css/admin-image-header.css?v=1.0.0" /><link rel="stylesheet" href="/css/admin-images.css?v=1.1.13" /><link rel="stylesheet" href="/css/admin-images-pair.css?v=1.0.6" /><link rel="stylesheet" href="/css/admin-content.css?v=1.0.13" /><link rel="stylesheet" href="/css/admin-construction-galleries.css?v=1.0.3" />
   <%- include('partials/site-favicon') %>
   <script src="/js/main.js?v=6.8.6" defer></script>
-  <script src="/js/admin-construction-galleries.js?v=1.0.5" defer></script><script src="/js/admin-images.js?v=1.1.31" defer></script><script src="/js/admin-content.js?v=1.2.4" defer></script>
+  <script src="/js/admin-construction-galleries.js?v=1.0.5" defer></script><script src="/js/admin-images.js?v=1.1.32" defer></script><script src="/js/admin-content.js?v=1.2.5" defer></script>
 </head>
 <body class="home-images-admin">
 <% const initialContentModule = typeof initialContent !== 'undefined' ? initialContent : null; %>
@@ -80,6 +80,23 @@
     <div class="admin-quote-video-replace-actions">
       <button type="button" class="admin-quote-video-replace-cancel" data-quote-video-replace-cancel>Hủy</button>
       <button type="button" class="admin-quote-video-replace-confirm" data-quote-video-replace-confirm>Thay thế video</button>
+    </div>
+  </section>
+</div>
+<div class="admin-quote-project-replace-modal" data-quote-project-replace-modal hidden>
+  <div class="admin-quote-video-replace-backdrop" data-quote-project-replace-cancel></div>
+  <section class="admin-quote-video-replace-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-quote-project-replace-title">
+    <div class="admin-quote-video-replace-icon" aria-hidden="true">↻</div>
+    <p class="admin-quote-video-replace-eyebrow">THAY THẾ CÔNG TRÌNH BÁO GIÁ</p>
+    <h2 id="admin-quote-project-replace-title">Menu đã đủ 5 công trình</h2>
+    <p class="admin-quote-video-replace-description">Mỗi menu báo giá chỉ hiển thị tối đa 5 công trình. Hãy chọn một công trình đang hiển thị để thay bằng công trình bạn vừa tick.</p>
+    <label class="admin-quote-video-replace-field">
+      <span>Công trình sẽ bỏ khỏi báo giá</span>
+      <select data-quote-project-replace-select></select>
+    </label>
+    <div class="admin-quote-video-replace-actions">
+      <button type="button" class="admin-quote-video-replace-cancel" data-quote-project-replace-cancel>Hủy</button>
+      <button type="button" class="admin-quote-video-replace-confirm" data-quote-project-replace-confirm>Thay thế công trình</button>
     </div>
   </section>
 </div>

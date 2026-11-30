@@ -643,6 +643,16 @@
       if (event.target.closest('[data-gallery-lightbox-prev]')) return show(state.index - 1, -1);
       if (event.target.closest('[data-gallery-lightbox-next]')) return show(state.index + 1, 1);
     });
+    document.addEventListener('keydown', event => {
+      if (!state.modal || state.modal.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === 'ArrowLeft') show(state.index - 1, -1);
+      if (event.key === 'ArrowRight') show(state.index + 1, 1);
+    });
     window.addEventListener('popstate', () => {
       if (!state.historyEntryActive || !state.modal || state.modal.hidden) return;
       // The lightbox adds one same-URL history entry when it opens. A browser

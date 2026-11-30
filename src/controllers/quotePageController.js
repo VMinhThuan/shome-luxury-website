@@ -23,6 +23,8 @@ const QUOTE_CATEGORY_LABELS = {
 // Keep a stable default category for direct visits/bookmarks that do not
 // include a category query or a category slug in the URL.
 const DEFAULT_QUOTE_CATEGORY = 'tk-nt-chung-cu';
+const MAX_QUOTE_PROJECTS = 5;
+const isQuoteCategoryCode = value => /^tk-[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(String(value || ''));
 
 class QuotePageController {
   async getContent() {
@@ -115,8 +117,38 @@ class QuotePageController {
       ];
     }
     if (JSON.stringify(sections) !== JSON.stringify(page.sections)) {
-      await QuotePage.updateOne({ _id: page._id }, { $set: { sections } });
-      page.sections = sections;
+      // `quoteProjects` is managed by its own compare-and-set endpoint. Keep
+      // the migration payload free of a stale default; the merge pipeline
+      // below preserves the latest database value when another tab is saving.
+      const sectionsToPersist = JSON.parse(JSON.stringify(sections));
+      if (!Object.prototype.hasOwnProperty.call(page.sections || {}, 'quoteProjects')
+        && JSON.stringify(sections.quoteProjects) === JSON.stringify(quotePageDefaults.quoteProjects)) {
+        delete sectionsToPersist.quoteProjects;
+      }
+      const version = Number.isFinite(Number(page.__v)) ? Number(page.__v) : 0;
+      const migratedPage = await QuotePage.findOneAndUpdate(
+        { _id: page._id, __v: version },
+        [
+          {
+            $set: {
+              sections: {
+                $mergeObjects: [
+                  { $literal: sectionsToPersist },
+                  { quoteProjects: { $ifNull: ['$sections.quoteProjects', { $literal: sectionsToPersist.quoteProjects || {} }] } }
+                ]
+              }
+            }
+          },
+          { $set: { __v: { $add: [{ $ifNull: ['$__v', 0] }, 1] } } }
+        ],
+        { new: true }
+      ).lean();
+      if (migratedPage) {
+        page = migratedPage;
+      } else {
+        const currentPage = await QuotePage.findById(page._id).lean();
+        if (currentPage) page = currentPage;
+      }
     }
     return page;
   }
@@ -137,13 +169,34 @@ class QuotePageController {
     })).then(items => items.filter(Boolean));
   }
 
-  async getHighlightedProjects(categorySlug = 'tk-nt-chung-cu') {
+  async getHighlightedProjects(categorySlug = 'tk-nt-chung-cu', sections = {}) {
     const targetCategory = categorySlug || 'tk-nt-chung-cu';
-    const desktopProjectLimit = 9;
+    const desktopProjectLimit = MAX_QUOTE_PROJECTS;
+
+    // A quotation child menu can explicitly choose its own projects. The
+    // array order is the display order and an empty array is intentional: it
+    // means the administrator has chosen to show no projects for that menu.
+    const configuredProjectIds = sections?.quoteProjects?.[targetCategory];
+    if (Array.isArray(configuredProjectIds)) {
+      const available = await projectService.getProjects({
+        category: targetCategory,
+        status: 'published',
+        isVisible: true,
+        limit: 1000,
+        sort: 'order',
+        compact: false
+      });
+      const byId = new Map((available.projects || []).map(project => [String(project._id), project]));
+      return configuredProjectIds
+        .map(id => byId.get(String(id)))
+        .filter(Boolean)
+        .slice(0, MAX_QUOTE_PROJECTS);
+    }
+
     const highlighted = await projectService.getProjects({
       category: targetCategory,
       isHighlight: true,
-      limit: desktopProjectLimit,
+      limit: MAX_QUOTE_PROJECTS,
       sort: 'highlight'
     });
     let projects = highlighted.projects || [];
@@ -159,6 +212,118 @@ class QuotePageController {
     return projects.slice(0, desktopProjectLimit);
   }
 
+  async getLegacyQuoteProjectIds(categoryCode) {
+    const highlighted = await projectService.getProjects({
+      category: categoryCode,
+      isHighlight: true,
+      isVisible: true,
+      limit: MAX_QUOTE_PROJECTS,
+      sort: 'highlight'
+    });
+    return (highlighted.projects || []).slice(0, MAX_QUOTE_PROJECTS).map(project => String(project._id));
+  }
+
+  async getQuoteProjectSelection(categoryCode) {
+    const category = await categoryService.getCategoryByIdOrSlug(categoryCode);
+    if (!category || !isQuoteCategoryCode(category.code)) {
+      throw Object.assign(new Error('Menu báo giá không hợp lệ.'), { status: 400 });
+    }
+
+    const page = await this.getContent();
+    const hasConfiguredSelection = page.sections?.quoteProjects
+      && Object.prototype.hasOwnProperty.call(page.sections.quoteProjects, category.code);
+    const configured = page.sections?.quoteProjects?.[category.code];
+    const selectedIds = hasConfiguredSelection
+      ? (Array.isArray(configured) ? configured.map(String).slice(0, MAX_QUOTE_PROJECTS) : [])
+      : await this.getLegacyQuoteProjectIds(category.code);
+    const available = await projectService.getProjects({
+      category: category.code,
+      status: 'published',
+      isVisible: true,
+      limit: 1000,
+      sort: 'order',
+      compact: false
+    });
+    const byId = new Map((available.projects || []).map(project => [String(project._id), project]));
+    const selectedProjects = selectedIds.map(id => byId.get(id)).filter(Boolean);
+    return {
+      categoryCode: category.code,
+      categoryName: category.name,
+      max: MAX_QUOTE_PROJECTS,
+      selectedIds: selectedProjects.map(project => String(project._id)),
+      selectedProjects: selectedProjects.map(project => ({ _id: project._id, title: project.title }))
+    };
+  }
+
+  async updateQuoteProjectSelection(categoryCode, projectId, selected, replacementId = null) {
+    const category = await categoryService.getCategoryByIdOrSlug(categoryCode);
+    if (!category || !isQuoteCategoryCode(category.code)) {
+      throw Object.assign(new Error('Menu báo giá không hợp lệ.'), { status: 400 });
+    }
+    const normalizedProjectId = String(projectId || '').trim();
+    if (!normalizedProjectId) {
+      throw Object.assign(new Error('Công trình cần chọn không hợp lệ.'), { status: 400 });
+    }
+    const available = await projectService.getProjects({
+      category: category.code,
+      status: 'published',
+      isVisible: true,
+      limit: 1000,
+      sort: 'order',
+      compact: false
+    });
+    const availableIds = new Set((available.projects || []).map(project => String(project._id)));
+    if (selected && !availableIds.has(normalizedProjectId)) {
+      throw Object.assign(new Error('Chỉ có thể chọn công trình đã xuất bản và đang hiển thị trong menu này.'), { status: 400 });
+    }
+
+    // Optimistic compare-and-set prevents two tabs from losing each other's
+    // choices. A request that observes a changed document retries against the
+    // newest list, while the limit check is performed again on every retry.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const page = await this.getContent();
+      const quoteProjects = page.sections?.quoteProjects && typeof page.sections.quoteProjects === 'object'
+        ? { ...page.sections.quoteProjects }
+        : {};
+      const hasConfiguredSelection = Object.prototype.hasOwnProperty.call(quoteProjects, category.code);
+      let selectedIds = hasConfiguredSelection
+        ? (Array.isArray(quoteProjects[category.code]) ? [...new Set(quoteProjects[category.code].map(String))] : [])
+        : await this.getLegacyQuoteProjectIds(category.code);
+
+      // Remove deleted, hidden, unpublished, or re-categorized projects from
+      // the working set so stale IDs cannot consume one of the five slots.
+      selectedIds = selectedIds.filter(id => availableIds.has(id)).slice(0, MAX_QUOTE_PROJECTS);
+      const currentIndex = selectedIds.indexOf(normalizedProjectId);
+      if (selected) {
+        if (currentIndex !== -1) return this.getQuoteProjectSelection(category.code);
+        if (selectedIds.length >= MAX_QUOTE_PROJECTS) {
+          const replacement = String(replacementId || '').trim();
+          if (!replacement || !selectedIds.includes(replacement)) {
+            const error = Object.assign(new Error(`Mỗi menu báo giá chỉ được chọn tối đa ${MAX_QUOTE_PROJECTS} công trình.`), { status: 409 });
+            error.code = 'QUOTE_PROJECT_LIMIT_REACHED';
+            error.data = await this.getQuoteProjectSelection(category.code);
+            throw error;
+          }
+          selectedIds = selectedIds.filter(id => id !== replacement);
+        }
+        selectedIds.push(normalizedProjectId);
+      } else if (currentIndex !== -1) {
+        selectedIds.splice(currentIndex, 1);
+      }
+
+      const version = Number.isFinite(Number(page.__v)) ? Number(page.__v) : 0;
+      const selectionPath = `sections.quoteProjects.${category.code}`;
+      const updated = await QuotePage.findOneAndUpdate(
+        { _id: page._id, __v: version },
+        { $set: { [selectionPath]: selectedIds.slice(0, MAX_QUOTE_PROJECTS) }, $inc: { __v: 1 } },
+        { new: true, runValidators: true }
+      ).lean();
+      if (updated) return this.getQuoteProjectSelection(category.code);
+    }
+
+    throw Object.assign(new Error('Dữ liệu vừa được cập nhật ở tab khác. Vui lòng tải lại rồi thử lại.'), { status: 409, code: 'QUOTE_PROJECT_CONFLICT' });
+  }
+
   async renderPage(req, res, next) {
     try {
       const quotePage = await this.getContent();
@@ -169,7 +334,7 @@ class QuotePageController {
         return res.redirect('/');
       }
       const sections = quotePage.sections || quotePageDefaults;
-      const highlightProjects = await this.getHighlightedProjects(selectedCategory?.code || rawCategory);
+      const highlightProjects = await this.getHighlightedProjects(selectedCategory?.code || rawCategory, sections);
       const selectedName = selectedCategory?.name?.replace(/^Thiết kế\s+/i, '') || '';
       const isInterior = /^nội thất\b/i.test(selectedName);
       const quoteTitle = `${selectedName.replace(/^(nội thất|kiến trúc)\s+/i, '')} trọn gói`;
@@ -230,10 +395,56 @@ class QuotePageController {
     try { return res.json({ success: true, data: await this.getContent() }); } catch (error) { next(error); }
   }
 
+  async getAdminQuoteProjects(req, res, next) {
+    try {
+      return res.json({ success: true, data: await this.getQuoteProjectSelection(req.query.categoryCode) });
+    } catch (error) { next(error); }
+  }
+
+  async updateAdminQuoteProject(req, res, next) {
+    try {
+      if (typeof req.body?.selected !== 'boolean') {
+        return res.status(400).json({ success: false, message: 'Trạng thái chọn công trình không hợp lệ.' });
+      }
+      const data = await this.updateQuoteProjectSelection(
+        req.body?.categoryCode,
+        req.params.projectId,
+        req.body.selected,
+        req.body?.replacementId
+      );
+      return res.json({ success: true, data });
+    } catch (error) {
+      if (error.code === 'QUOTE_PROJECT_LIMIT_REACHED') {
+        return res.status(409).json({ success: false, code: error.code, message: error.message, data: error.data });
+      }
+      next(error);
+    }
+  }
+
   async updateContent(req, res, next) {
     try {
-      const sections = req.body.sections || req.body;
-      const page = await QuotePage.findOneAndUpdate({ key: 'main' }, { $set: { sections, isVisible: req.body.isVisible !== false } }, { new: true, upsert: true, runValidators: true });
+      const incomingSections = req.body.sections || req.body;
+      // The quote editor does not edit project selection. Preserve the latest
+      // server-side selection so a stale editor tab cannot overwrite a
+      // checkbox update made from the project manager.
+      const page = await QuotePage.findOneAndUpdate(
+        { key: 'main' },
+        [
+          {
+            $set: {
+              sections: {
+                $mergeObjects: [
+                  { $literal: incomingSections },
+                  { quoteProjects: { $ifNull: ['$sections.quoteProjects', { $literal: incomingSections.quoteProjects || {} }] } }
+                ]
+              },
+              isVisible: req.body.isVisible !== false
+            }
+          }
+        ],
+        { new: true, upsert: true, runValidators: true }
+      );
+      const sections = page.sections || incomingSections;
 
       // Sync custom pricing images to HomeImage slots if present
       if (sections?.pricing?.items && Array.isArray(sections.pricing.items)) {

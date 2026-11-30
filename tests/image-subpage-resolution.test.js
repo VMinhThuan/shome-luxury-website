@@ -41,12 +41,12 @@ async function run() {
     custom_image_reference: { image_url: childImage }
   });
   const shared = await getPageImages('quote', 'tk-kt-nha-cap-4');
-  assert.equal(shared[parentKey], parentImage, 'shared quote subpage resolves its configured source');
+  assert.equal(shared[parentKey], childImage, 'quote subpage keeps its own configured image even when a legacy shared reference exists');
 
   records[0].image_url = updatedParentImage;
   records[0].custom_image_reference.image_url = updatedParentImage;
   const updated = await getPageImages('quote', 'tk-kt-nha-cap-4');
-  assert.equal(updated[parentKey], updatedParentImage, 'shared quote subpage follows source updates');
+  assert.equal(updated[parentKey], childImage, 'custom quote subpage stays isolated from parent source updates');
 
   records[1] = {
     image_key: childKey,

@@ -30,6 +30,10 @@
   const mobileReplaceSelect = $('[data-quote-video-replace-select]');
   const mobileReplaceConfirm = $('[data-quote-video-replace-confirm]');
   let mobileReplaceResolver = null;
+  const projectReplaceModal = $('[data-quote-project-replace-modal]');
+  const projectReplaceSelect = $('[data-quote-project-replace-select]');
+  const projectReplaceConfirm = $('[data-quote-project-replace-confirm]');
+  let projectReplaceResolver = null;
   const contentManager = () => window.shomeContentManagers?.['admin-image-content'];
   const constructionGalleryManager = () => window.shomeConstructionGalleries;
   window.addEventListener('shome-content-manager-ready', event => {
@@ -98,9 +102,45 @@
   mobileReplaceConfirm?.addEventListener('click', () => {
     closeMobileReplaceModal(Number(mobileReplaceSelect?.value));
   });
+
+  const closeProjectReplaceModal = value => {
+    if (!projectReplaceModal) return;
+    projectReplaceModal.hidden = true;
+    document.body.classList.remove('admin-quote-project-replace-open');
+    const resolver = projectReplaceResolver;
+    projectReplaceResolver = null;
+    resolver?.(value);
+  };
+
+  const openProjectReplaceModal = projects => {
+    if (!projectReplaceModal || !projectReplaceSelect) return Promise.resolve(null);
+    if (!projectReplaceModal.hidden || projectReplaceResolver) return Promise.resolve(null);
+    projectReplaceSelect.replaceChildren(...(projects || []).map(project => {
+      const option = document.createElement('option');
+      option.value = String(project._id || project.id);
+      option.textContent = project.title || 'Công trình chưa có tên';
+      return option;
+    }));
+    projectReplaceModal.hidden = false;
+    document.body.classList.add('admin-quote-project-replace-open');
+    window.requestAnimationFrame(() => projectReplaceSelect.focus());
+    return new Promise(resolve => { projectReplaceResolver = resolve; });
+  };
+
+  window.shomeQuoteProjectReplacement = { open: openProjectReplaceModal };
+  projectReplaceModal?.querySelectorAll('[data-quote-project-replace-cancel]').forEach(button => {
+    button.addEventListener('click', () => closeProjectReplaceModal(null));
+  });
+  projectReplaceConfirm?.addEventListener('click', () => {
+    closeProjectReplaceModal(projectReplaceSelect?.value || null);
+  });
+
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && mobileReplaceModal && !mobileReplaceModal.hidden) {
       closeMobileReplaceModal(null);
+    }
+    if (event.key === 'Escape' && projectReplaceModal && !projectReplaceModal.hidden) {
+      closeProjectReplaceModal(null);
     }
   });
 
@@ -380,8 +420,10 @@
 
   function contentContextFor(pageKey) {
     if (!pageKey?.startsWith('subpage:')) return null;
-    const category = pageKey.slice('subpage:'.length);
-    const subpage = subpageList.find(item => item.key === category);
+    const rawCategory = pageKey.slice('subpage:'.length);
+    const category = rawCategory.startsWith('quote:') ? rawCategory.slice('quote:'.length) : rawCategory;
+    const subpage = subpageList.find(item => item.key === rawCategory)
+      || (category.startsWith('tk-') && subpageList.find(item => item.key === `quote:${category}`));
     if (!subpage) return null;
     const isDesign = category === 'thiet-ke-cong-trinh'
       || category === 'thiet-ke-kien-truc'
