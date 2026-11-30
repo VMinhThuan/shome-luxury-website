@@ -63,7 +63,9 @@ function installStubs() {
       status: 'published',
       isPublished: true,
       isVisible: project.active,
-      categoryIds: project.categories.map(code => ({ code }))
+      categoryIds: project._id === '6'
+        ? [{ _id: categories.get(CATEGORY_A)._id }]
+        : project.categories.map(code => ({ code }))
     };
   };
   controller.getContent = async () => {

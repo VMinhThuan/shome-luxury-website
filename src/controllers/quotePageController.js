@@ -25,6 +25,22 @@ const QUOTE_CATEGORY_LABELS = {
 const DEFAULT_QUOTE_CATEGORY = 'tk-nt-chung-cu';
 const MAX_QUOTE_PROJECTS = 5;
 const isQuoteCategoryCode = value => /^tk-[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(String(value || ''));
+const isFalseFlag = value => value === false || value === 'false' || value === 0 || value === '0';
+const isPublishedProject = project => project?.status === 'published' && !isFalseFlag(project?.isPublished);
+const isVisibleProject = project => !isFalseFlag(project?.isVisible);
+const projectBelongsToCategory = (project, category) => {
+  const categoryId = String(category?._id || '');
+  const categoryCode = String(category?.code || '');
+  const categorySlug = String(category?.slug || '');
+  return (project?.categoryIds || []).some(categoryItem => {
+    const itemId = String(categoryItem?._id || categoryItem || '');
+    const itemCode = String(categoryItem?.code || '');
+    const itemSlug = String(categoryItem?.slug || '');
+    return (categoryId && itemId === categoryId)
+      || (categoryCode && itemCode === categoryCode)
+      || (categorySlug && itemSlug === categorySlug);
+  });
+};
 
 class QuotePageController {
   async getContent() {
@@ -278,15 +294,12 @@ class QuotePageController {
       let message = 'Chỉ có thể chọn công trình đã xuất bản và đang hiển thị trong menu này.';
       if (!project) {
         message = 'Công trình không tồn tại hoặc đã bị xóa.';
-      } else if (project.status !== 'published' || project.isPublished === false) {
+      } else if (!isPublishedProject(project)) {
         message = 'Công trình chưa được xuất bản. Hãy xuất bản công trình trước khi chọn vào báo giá.';
-      } else if (project.isVisible === false) {
+      } else if (!isVisibleProject(project)) {
         message = 'Công trình đã xuất bản nhưng đang bị ẩn ngoài trang. Hãy bật “Hiển thị ngoài trang” trước khi chọn.';
-      } else {
-        const belongsToCategory = (project.categoryIds || []).some(categoryItem => (
-          String(categoryItem?.code || categoryItem?.slug || categoryItem?._id || categoryItem) === String(category.code)
-        ));
-        if (!belongsToCategory) message = 'Công trình đã xuất bản nhưng không thuộc menu báo giá này.';
+      } else if (!projectBelongsToCategory(project, category)) {
+        message = 'Công trình đã xuất bản nhưng không thuộc menu báo giá này.';
       }
       throw Object.assign(new Error(message), { status: 400, code: 'QUOTE_PROJECT_NOT_AVAILABLE' });
     }
