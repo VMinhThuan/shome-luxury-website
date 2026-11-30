@@ -274,7 +274,21 @@ class QuotePageController {
     });
     const availableIds = new Set((available.projects || []).map(project => String(project._id)));
     if (selected && !availableIds.has(normalizedProjectId)) {
-      throw Object.assign(new Error('Chỉ có thể chọn công trình đã xuất bản và đang hiển thị trong menu này.'), { status: 400 });
+      const project = await projectService.getProjectByIdOrSlug(normalizedProjectId, { includeHidden: true });
+      let message = 'Chỉ có thể chọn công trình đã xuất bản và đang hiển thị trong menu này.';
+      if (!project) {
+        message = 'Công trình không tồn tại hoặc đã bị xóa.';
+      } else if (project.status !== 'published' || project.isPublished === false) {
+        message = 'Công trình chưa được xuất bản. Hãy xuất bản công trình trước khi chọn vào báo giá.';
+      } else if (project.isVisible === false) {
+        message = 'Công trình đã xuất bản nhưng đang bị ẩn ngoài trang. Hãy bật “Hiển thị ngoài trang” trước khi chọn.';
+      } else {
+        const belongsToCategory = (project.categoryIds || []).some(categoryItem => (
+          String(categoryItem?.code || categoryItem?.slug || categoryItem?._id || categoryItem) === String(category.code)
+        ));
+        if (!belongsToCategory) message = 'Công trình đã xuất bản nhưng không thuộc menu báo giá này.';
+      }
+      throw Object.assign(new Error(message), { status: 400, code: 'QUOTE_PROJECT_NOT_AVAILABLE' });
     }
 
     // Optimistic compare-and-set prevents two tabs from losing each other's

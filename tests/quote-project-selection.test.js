@@ -55,6 +55,17 @@ function setPage(selections = {}) {
 function installStubs() {
   categoryService.getCategoryByIdOrSlug = async value => categories.get(String(value)) || null;
   projectService.getProjects = async options => projectRows(options);
+  projectService.getProjectByIdOrSlug = async value => {
+    const project = projects.get(String(value));
+    if (!project) return null;
+    return {
+      ...project,
+      status: 'published',
+      isPublished: true,
+      isVisible: project.active,
+      categoryIds: project.categories.map(code => ({ code }))
+    };
+  };
   controller.getContent = async () => {
     if (forcedContentReads && forcedContentReads.length) return clone(forcedContentReads.shift());
     return clone(page);
@@ -94,6 +105,7 @@ async function run() {
   const originals = {
     getCategory: categoryService.getCategoryByIdOrSlug,
     getProjects: projectService.getProjects,
+    getProjectByIdOrSlug: projectService.getProjectByIdOrSlug,
     getContent: controller.getContent,
     updateOne: QuotePage.updateOne,
     findOneAndUpdate: QuotePage.findOneAndUpdate
@@ -150,6 +162,11 @@ async function run() {
     assert.deepStrictEqual(staleCleaned.selectedIds, ['1', '2', '3', '4', '6'], 'Hidden/deleted projects do not consume a selection slot');
     projects.get('5').active = true;
 
+    const hiddenError = await expectError(() => controller.updateQuoteProjectSelection(CATEGORY_A, 'hidden', true), 'QUOTE_PROJECT_NOT_AVAILABLE', 400);
+    assert(hiddenError.message.includes('đang bị ẩn ngoài trang'), 'Published but hidden project explains the visibility requirement');
+    const wrongMenuError = await expectError(() => controller.updateQuoteProjectSelection(CATEGORY_A, '7', true), 'QUOTE_PROJECT_NOT_AVAILABLE', 400);
+    assert(wrongMenuError.message.includes('không thuộc menu báo giá này'), 'Published project in another menu explains the category requirement');
+
     setPage({ [CATEGORY_A]: ['1', '2', '3', '4'] });
     forcedContentReads = [clone(page), clone(page)];
     const concurrentResults = await Promise.allSettled([
@@ -185,6 +202,7 @@ async function run() {
     assert(controllerSource.includes("code = 'QUOTE_PROJECT_LIMIT_REACHED'"), 'Backend returns a distinct limit error');
     assert(routesSource.includes("router.patch('/api/admin/quote-projects/:projectId', authenticateAdmin"), 'Selection mutation requires admin authentication');
     assert(adminContentSource.includes('data-quote-project') && adminContentSource.includes('shomeQuoteProjectReplacement'), 'Admin UI renders checkbox and replacement flow');
+    assert(adminContentSource.includes('setFeedback(error.message, true)') && adminContentSource.includes("document.querySelector('[data-status]')"), 'Project API errors are rendered in the admin UI');
     assert(adminImagesSource.includes('data-quote-project-replace-cancel') && adminImagesSource.includes('data-quote-project-replace-confirm') && adminImagesSource.includes("event.key === 'Escape'"), 'Popup supports confirm, cancel and Escape close');
     assert(adminImagesSource.includes('if (!projectReplaceModal.hidden || projectReplaceResolver)'), 'Repeated popup opens cannot overwrite an active replacement flow');
     assert(sharedGallerySource.includes("if (event.key === 'Escape')"), 'Shared gallery lightbox supports Escape close');
@@ -199,6 +217,7 @@ async function run() {
   } finally {
     categoryService.getCategoryByIdOrSlug = originals.getCategory;
     projectService.getProjects = originals.getProjects;
+    projectService.getProjectByIdOrSlug = originals.getProjectByIdOrSlug;
     controller.getContent = originals.getContent;
     QuotePage.updateOne = originals.updateOne;
     QuotePage.findOneAndUpdate = originals.findOneAndUpdate;

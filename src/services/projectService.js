@@ -83,6 +83,20 @@ const normalizeProject = (value) => {
 };
 
 const normalizeBoolean = (value) => value === true || value === 'true' || value === '1' || value === 1;
+const isFalseBoolean = value => value === false || value === 'false' || value === '0' || value === 0;
+const visibleValueFilter = { $in: [true, 'true', 1, '1'] };
+
+const addVisibleFilter = (filter, includeHidden) => {
+  if (includeHidden) return;
+  const visibleClause = {
+    $or: [
+      { isVisible: { $exists: false } },
+      { isVisible: null },
+      { isVisible: visibleValueFilter }
+    ]
+  };
+  filter.$and = [...(filter.$and || []), visibleClause];
+};
 
 const normalizeProjectCost = (value) => {
   if (value === null || value === undefined) return value;
@@ -190,9 +204,11 @@ class ProjectService {
     }
 
     if (options.isVisible !== undefined) {
-      filter.isVisible = options.isVisible === 'true' || options.isVisible === true;
+      filter.isVisible = options.isVisible === 'true' || options.isVisible === true
+        ? visibleValueFilter
+        : { $in: [false, 'false', 0, '0'] };
     } else if (options.includeHidden !== true) {
-      filter.isVisible = { $ne: false };
+      addVisibleFilter(filter, false);
     }
 
     if (options.excludeIds && Array.isArray(options.excludeIds) && options.excludeIds.length > 0) {
@@ -330,7 +346,8 @@ class ProjectService {
   async getProjectByIdOrSlug(idOrSlug, { includeHidden = false } = {}) {
     if (!idOrSlug) return null;
     let project = null;
-    const visibilityFilter = includeHidden ? {} : { status: 'published', isVisible: { $ne: false } };
+    const visibilityFilter = includeHidden ? {} : { status: 'published' };
+    if (!includeHidden) addVisibleFilter(visibilityFilter, false);
 
     if (mongoose.Types.ObjectId.isValid(idOrSlug)) {
       project = await Project.findOne({ _id: idOrSlug, ...visibilityFilter }).populate('categoryIds', 'name slug code isLeaf parentId').lean();

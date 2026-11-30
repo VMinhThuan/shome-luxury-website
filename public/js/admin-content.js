@@ -122,7 +122,17 @@
     return new URL(path, publicSiteOrigin).toString();
   };
   const endpoint = () => `/api/admin/content/${moduleKey}`;
-  const setFeedback = (message, error = false) => { feedback.textContent = message || ''; feedback.classList.toggle('is-error', error); };
+  const setFeedback = (message, error = false) => {
+    feedback.textContent = message || '';
+    feedback.classList.toggle('is-error', error);
+    if (error && message) {
+      const pageStatus = document.querySelector('[data-status]');
+      if (pageStatus && pageStatus !== feedback) {
+        pageStatus.textContent = message;
+        pageStatus.classList.add('error');
+      }
+    }
+  };
   const field = name => form.elements.namedItem(name);
   const plainText = value => {
     const holder = document.createElement('div');
@@ -225,15 +235,21 @@
       const id = escapeHtml(rawId);
       const image = row.thumbnail || row.image;
       const thumb = image ? `<img class="content-cms-thumb" src="${escapeHtml(image)}" alt="" loading="lazy">` : '<span class="content-cms-thumb-empty">Chưa có ảnh</span>';
-      const published = row.isPublished !== false && row.status === 'published';
-      const status = row.isClosed ? '<span class="content-cms-status is-closed">Đã đóng</span>' : published ? '<span class="content-cms-status is-published">Đã xuất bản</span>' : '<span class="content-cms-status is-draft">Bản nháp</span>';
+      const isFalseFlag = value => value === false || value === 'false' || value === 0 || value === '0';
+      const visible = !isFalseFlag(row.isVisible);
+      const published = !isFalseFlag(row.isPublished) && row.status === 'published';
+      const status = row.isClosed
+        ? '<span class="content-cms-status is-closed">Đã đóng</span>'
+        : published
+          ? `<span class="content-cms-status is-published">Đã xuất bản</span>${visible ? '' : '<small class="content-cms-visibility-note is-hidden">Đang ẩn ngoài trang</small>'}`
+          : '<span class="content-cms-status is-draft">Bản nháp</span>';
       const editAction = config.kind === 'project'
         ? `<button type="button" data-edit="${id}">Sửa</button>`
         : `<button type="button" data-edit="${id}">Sửa</button>`;
       const projectMeta = config.kind === 'project' ? `<td>${projectMetaMarkup(row)}</td>` : '';
       const quoteContext = config.kind === 'project' && String(state.category || '').startsWith('tk-');
       const selected = state.quoteSelection.selectedIds.includes(rawId);
-      const selectable = published && row.isVisible !== false;
+      const selectable = published && visible;
       const quoteSelection = config.kind === 'project'
         ? `<td class="content-cms-quote-selection-cell"${quoteContext ? '' : ' hidden'}><label class="content-cms-quote-selection"><input type="checkbox" data-quote-project="${id}" ${selected ? 'checked' : ''} ${selectable || selected ? '' : 'disabled'}><span>${selected ? 'Đã chọn' : 'Chọn'}</span></label><small class="content-cms-quote-selection-note">Tối đa ${state.quoteSelection.max} công trình</small></td>`
         : '';
