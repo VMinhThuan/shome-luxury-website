@@ -28906,6 +28906,18 @@ main.project-detail-page .project-info-banner .meta-value {
   }
 }
 
+/* Tablet/iPad factory layout: keep the content edges aligned with the
+   responsive header container. These two media blocks intentionally retain
+   their narrow reading width on phones, where the existing mobile layout is
+   already balanced. */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .factory-page .material-inspiration-media,
+  .factory-page .surface-finish-media {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 /* Keep project-detail metadata labels prominent while making their values
    lighter and less heavy for easier visual hierarchy on the dark banner. */
 main.project-detail-page .project-detail-summary .meta-value {
