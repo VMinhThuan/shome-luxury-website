@@ -28916,6 +28916,22 @@ main.project-detail-page .project-info-banner .meta-value {
     width: 100%;
     max-width: none;
   }
+
+  /* The selected quote-category card must use the same full viewport edge as
+     the fixed header, instead of inheriting the narrower content gutter. */
+  .quote-page #cong-trinh-thiet-ke-moi > .container {
+    width: 100vw !important;
+    max-width: none !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .quote-page #cong-trinh-thiet-ke-moi .quote-featured-project-list {
+    width: 100% !important;
+    max-width: none !important;
+  }
 }
 
 /* Keep project-detail metadata labels prominent while making their values
