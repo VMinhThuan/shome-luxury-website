@@ -894,6 +894,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-consultation-form]').forEach(form => {
     const submitBtn = form.querySelector('button[type="submit"]');
     const status = form.querySelector('[data-form-status]');
+    const phoneInput = form.querySelector('[name="phone"]');
+    const phoneError = form.querySelector('[data-field-error="phone"]');
     if (!submitBtn || form.dataset.submitBound === 'true') return;
     form.dataset.submitBound = 'true';
 
@@ -904,8 +906,36 @@ document.addEventListener('DOMContentLoaded', () => {
       status.style.color = isError ? '#e5b2a9' : 'var(--text-on-dark-muted)';
     };
 
+    const setPhoneError = message => {
+      if (!phoneInput || !phoneError) return;
+      phoneError.hidden = !message;
+      phoneError.textContent = message;
+      phoneInput.classList.toggle('is-invalid', Boolean(message));
+      phoneInput.setAttribute('aria-invalid', message ? 'true' : 'false');
+    };
+
+    const validatePhoneField = () => {
+      if (!phoneInput) return true;
+      const normalizedPhone = phoneInput.value.trim().replace(/[\s().-]/g, '');
+      const message = !normalizedPhone
+        ? 'Vui lòng nhập số điện thoại.'
+        : (/^(?:0|84|\+84)\d{9,10}$/.test(normalizedPhone) ? '' : 'Số điện thoại không hợp lệ.');
+      setPhoneError(message);
+      return !message;
+    };
+
+    phoneInput?.addEventListener('blur', validatePhoneField);
+    phoneInput?.addEventListener('input', () => {
+      if (phoneInput.classList.contains('is-invalid')) validatePhoneField();
+    });
+
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (!validatePhoneField()) {
+        setStatus('');
+        phoneInput?.focus();
+        return;
+      }
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -932,6 +962,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try { result = await response.json(); } catch (_) { /* Keep the generic error below. */ }
         if (!response.ok || !result.success) throw new Error(result.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.');
 
+        setPhoneError('');
         setStatus('');
         form.reset();
         form.hidden = true;

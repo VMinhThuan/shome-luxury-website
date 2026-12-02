@@ -9860,6 +9860,18 @@ main.company-profile-page .company-profile-hero h1 {
   box-shadow: 0 0 0 2px rgba(200, 155, 75, 0.25);
 }
 
+.form-field-error {
+  margin: .35rem 0 0;
+  color: #f28b82;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+.form-input.is-invalid {
+  border-color: #d86b60;
+  box-shadow: 0 0 0 2px rgba(216, 107, 96, .2);
+}
+
 .form-select {
   appearance: auto;
   cursor: pointer;

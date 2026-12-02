@@ -53,42 +53,35 @@
 
       <div class="form-group">
         <label class="form-label" for="phone">Số điện thoại *</label>
-        <input type="tel" id="phone" name="phone" class="form-input" placeholder="0988.888.888" required />
+        <input type="tel" id="phone" name="phone" class="form-input" placeholder="0988.888.888" autocomplete="tel" inputmode="tel" aria-describedby="phoneError" required />
+        <p class="form-field-error" id="phoneError" data-field-error="phone" role="alert" aria-live="polite" hidden></p>
       </div>
 
       <div class="form-group">
         <label class="form-label" for="serviceSelectToggle">Dịch vụ quan tâm</label>
         <div class="custom-dropdown" id="customServiceDropdown">
           <button type="button" class="custom-dropdown-toggle" id="serviceSelectToggle" aria-haspopup="listbox" aria-expanded="false">
-            <span class="custom-dropdown-selected" id="serviceSelectSelected">Thiết kế kiến trúc</span>
+            <span class="custom-dropdown-selected" id="serviceSelectSelected">Thiết kế thi công kiến trúc</span>
             <svg class="custom-dropdown-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D2A044" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 9l6 6 6-6"/>
             </svg>
           </button>
           <ul class="custom-dropdown-menu" role="listbox" id="serviceSelectMenu">
-            <li class="custom-dropdown-item selected" role="option" data-value="Thiết kế kiến trúc" aria-selected="true">
-              <span>Thiết kế kiến trúc</span>
+            <li class="custom-dropdown-item selected" role="option" data-value="Thiết kế thi công kiến trúc" aria-selected="true">
+              <span>Thiết kế thi công kiến trúc</span>
               <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D2A044" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </li>
-            <li class="custom-dropdown-item" role="option" data-value="Thiết kế nội thất" aria-selected="false">
-              <span>Thiết kế nội thất</span>
-              <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D2A044" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </li>
-            <li class="custom-dropdown-item" role="option" data-value="Báo giá thiết kế" aria-selected="false">
-              <span>Báo giá thiết kế</span>
-              <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D2A044" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </li>
-            <li class="custom-dropdown-item" role="option" data-value="Báo giá thi công" aria-selected="false">
-              <span>Báo giá thi công</span>
+            <li class="custom-dropdown-item" role="option" data-value="Thiết kế thi công nội thất" aria-selected="false">
+              <span>Thiết kế thi công nội thất</span>
               <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D2A044" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </li>
           </ul>
-          <input type="hidden" id="service" name="service" value="Thiết kế kiến trúc" />
+          <input type="hidden" id="service" name="service" value="Thiết kế thi công kiến trúc" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="message">Ghi chú thêm (Dạng công trình, diện tích, ngân sách, phong cách)</label>
+        <label class="form-label" for="message">Ghi chú thêm (Dạng công trình, diện tích, phong cách)</label>
         <textarea id="message" name="message" class="form-textarea" rows="3" placeholder="Nhập nhu cầu của bạn..."></textarea>
       </div>
 
