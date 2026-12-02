@@ -9872,6 +9872,70 @@ main.company-profile-page .company-profile-hero h1 {
   box-shadow: 0 0 0 2px rgba(216, 107, 96, .2);
 }
 
+.consult-review-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: .9rem;
+  padding: .62rem 1rem;
+  border: 1px solid rgba(210, 160, 68, .8);
+  border-radius: 7px;
+  color: #f1ce85;
+  background: transparent;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.consult-review-button:hover,
+.consult-review-button:focus-visible {
+  color: #17130e;
+  background: #d2a044;
+}
+
+.consult-submitted-review {
+  margin-top: 1rem;
+  padding: .85rem;
+  border: 1px solid rgba(210, 160, 68, .35);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .16);
+  text-align: left;
+}
+
+.consult-submitted-review h4 {
+  margin: 0 0 .55rem;
+  color: #d2a044;
+  font-size: .86rem;
+}
+
+.consult-submitted-review dl {
+  display: grid;
+  gap: .45rem;
+  margin: 0;
+}
+
+.consult-submitted-review dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, .8fr) minmax(0, 1.2fr);
+  gap: .65rem;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.consult-submitted-review dt {
+  color: #c7b99e;
+  font-weight: 700;
+}
+
+.consult-submitted-review dd {
+  margin: 0;
+  color: var(--text-on-dark);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .form-select {
   appearance: auto;
   cursor: pointer;
@@ -28384,7 +28448,7 @@ main.project-detail-page .project-info-banner .meta-value {
    with the card's left edge instead of adding an extra inner margin. */
 @media (max-width: 767px) {
   .quote-page .quote-featured-project-card--inline-gallery .project-gallery-thumbnails {
-    margin: .75rem 0 .15rem !important;
+    margin: .75rem clamp(1rem, 1.8vw, 1.5rem) .15rem !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
   }

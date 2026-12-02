@@ -796,10 +796,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const consultTriggers = document.querySelectorAll('.trigger-consult-modal');
   const consultForm = document.getElementById('consultForm');
   const consultSuccessPopup = document.getElementById('consultSuccessPopup');
+  const consultReviewButton = document.getElementById('consultReviewButton');
+  const consultSubmittedReview = document.getElementById('consultSubmittedReview');
+
+  const resetConsultReview = () => {
+    if (consultReviewButton) {
+      consultReviewButton.textContent = 'Xem lại yêu cầu vừa gửi';
+      consultReviewButton.setAttribute('aria-expanded', 'false');
+    }
+    if (consultSubmittedReview) consultSubmittedReview.hidden = true;
+    consultSubmittedReview?.querySelectorAll('[data-review-field]').forEach(field => {
+      field.textContent = '';
+    });
+  };
 
   function resetConsultSuccessState() {
     if (consultForm) consultForm.hidden = false;
     if (consultSuccessPopup) consultSuccessPopup.hidden = true;
+    resetConsultReview();
   }
 
   function openConsultModal(e) {
@@ -843,6 +857,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  consultReviewButton?.addEventListener('click', () => {
+    if (!consultSubmittedReview) return;
+    const isOpening = consultSubmittedReview.hidden;
+    consultSubmittedReview.hidden = !isOpening;
+    consultReviewButton.setAttribute('aria-expanded', isOpening ? 'true' : 'false');
+    consultReviewButton.textContent = isOpening ? 'Ẩn thông tin yêu cầu' : 'Xem lại yêu cầu vừa gửi';
+  });
 
   // Custom Luxury Dropdown Interactivity
   const customDropdowns = document.querySelectorAll('.custom-dropdown');
@@ -962,6 +984,16 @@ document.addEventListener('DOMContentLoaded', () => {
         try { result = await response.json(); } catch (_) { /* Keep the generic error below. */ }
         if (!response.ok || !result.success) throw new Error(result.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.');
 
+        const submittedValues = {
+          fullname: payload.fullname || '',
+          phone: payload.phone || '',
+          service: payload.service || '',
+          message: payload.message || 'Không có'
+        };
+        consultSubmittedReview?.querySelector('[data-review-field="fullname"]')?.replaceChildren(document.createTextNode(submittedValues.fullname));
+        consultSubmittedReview?.querySelector('[data-review-field="phone"]')?.replaceChildren(document.createTextNode(submittedValues.phone));
+        consultSubmittedReview?.querySelector('[data-review-field="service"]')?.replaceChildren(document.createTextNode(submittedValues.service));
+        consultSubmittedReview?.querySelector('[data-review-field="message"]')?.replaceChildren(document.createTextNode(submittedValues.message));
         setPhoneError('');
         setStatus('');
         form.reset();
@@ -970,7 +1002,6 @@ document.addEventListener('DOMContentLoaded', () => {
           consultSuccessPopup.hidden = false;
           consultSuccessPopup.focus();
         }
-        window.setTimeout(closeConsultModal, 3500);
       } catch (error) {
         setStatus(error.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.', true);
       } finally {
