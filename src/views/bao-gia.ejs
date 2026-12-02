@@ -3012,6 +3012,62 @@
       </section>
     <% } %>
 
+    <% /* Restored featured-project section for the quotation overview. */ %>
+    <% if (selectedCategory) { %>
+      <section class="quote-section quote-category-section quote-category-overview" id="cong-trinh-thiet-ke">
+        <div class="container">
+          <header class="quote-featured-heading">
+            <h2>Một số công trình <em>tiêu biểu</em></h2>
+            <strong>Các công trình <%= quoteScript.toLowerCase() %> <%= featuredCategoryName.toLowerCase() %> được hoàn thiện chỉnh chu, tối ưu công năng và thẩm mỹ.</strong>
+          </header>
+          <% if (highlightProjects.length) { %>
+            <div class="quote-featured-project-list">
+              <% highlightProjects.slice(0, 9).forEach((project, index) => {
+                   const projectImage = project.thumbnail || (Array.isArray(project.gallery) ? project.gallery[0] : '') || '';
+                   const galleryImages = [...new Set((Array.isArray(project.gallery) && project.gallery.length ? project.gallery : [projectImage]).filter(Boolean))];
+                   const rawCost = String(project.cost ?? '').trim();
+                   const numericCost = Number(rawCost);
+                   const costLabel = rawCost
+                     ? (/^\d+(?:\.\d+)?$/.test(rawCost) && Number.isFinite(numericCost) ? `${Math.round(numericCost / 1000000)} triệu` : rawCost)
+                     : 'Liên hệ tư vấn';
+              %>
+                <article
+                  class="quote-featured-project-card <%= index >= 6 ? 'quote-featured-project-card--desktop-only' : '' %>"
+                  data-quote-card-gallery
+                  data-project-title="<%= project.title %>"
+                  data-gallery-images="<%= JSON.stringify(galleryImages) %>"
+                >
+                  <button class="quote-featured-project-image" type="button" data-quote-project-gallery data-project-title="<%= project.title %>" data-gallery-images="<%= JSON.stringify(galleryImages) %>" aria-label="Xem thư viện ảnh dự án <%= project.title %>">
+                    <% if (projectImage) { %><img src="<%= projectImage %>" alt="<%= project.title %>" loading="lazy" /><% } else { %><span class="quote-featured-project-image-placeholder">Chưa có ảnh</span><% } %>
+                  </button>
+                  <div
+                    class="quote-featured-project-info"
+                    data-quote-project-gallery
+                    data-project-title="<%= project.title %>"
+                    data-gallery-images="<%= JSON.stringify(galleryImages) %>"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Xem thư viện ảnh dự án <%= project.title %>"
+                  >
+                    <h3><%= titleCaseVi(project.title) %></h3>
+                    <dl>
+                      <div><dt>Diện tích:</dt><dd><%= project.area || 'Đang cập nhật' %></dd></div>
+                      <div><dt>Chi phí:</dt><dd><%= costLabel %></dd></div>
+                      <div><dt>Phong cách:</dt><dd><%= project.style || 'Hiện đại' %></dd></div>
+                      <div><dt>Loại hình:</dt><dd><%= project.propertyType || 'Chung cư' %></dd></div>
+                    </dl>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p class="quote-empty-state">Các công trình nổi bật sẽ được cập nhật tại đây.</p>
+          <% } %>
+          <div class="quote-featured-view-all"><a href="<%= dynamicProjectUrl %>" class="brand-cta-button">Xem tất cả dự án</a></div>
+        </div>
+      </section>
+    <% } %>
+
     <% if (sections.brandVideo?.isVisible !== false) { %>
       <% const legacyBrandVideoTitle = String(sections.brandVideo.title || '').trim().toLowerCase(); %>
       <% const brandVideoTitle = ['đơn vị thiết kế & thi công nội thất hàng đầu việt nam', 'đơn vị thiết kế & thi công nội thất uy tín chất lượng'].includes(legacyBrandVideoTitle) ? 'Đơn vị thiết kế & thi công nội thất uy tín' : sections.brandVideo.title; %>
