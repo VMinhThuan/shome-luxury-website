@@ -795,10 +795,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCloseBtn = document.getElementById('modalCloseBtn');
   const consultTriggers = document.querySelectorAll('.trigger-consult-modal');
   const consultForm = document.getElementById('consultForm');
+  const consultSuccessPopup = document.getElementById('consultSuccessPopup');
+
+  function resetConsultSuccessState() {
+    if (consultForm) consultForm.hidden = false;
+    if (consultSuccessPopup) consultSuccessPopup.hidden = true;
+  }
 
   function openConsultModal(e) {
     if (e) e.preventDefault();
     if (consultModal) {
+      resetConsultSuccessState();
       const status = consultForm?.querySelector('[data-form-status]');
       if (status) {
         status.hidden = true;
@@ -811,6 +818,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeConsultModal() {
     if (consultModal) {
+      resetConsultSuccessState();
       consultModal.classList.remove('active');
       document.body.classList.remove('drawer-open');
     }
@@ -924,9 +932,14 @@ document.addEventListener('DOMContentLoaded', () => {
         try { result = await response.json(); } catch (_) { /* Keep the generic error below. */ }
         if (!response.ok || !result.success) throw new Error(result.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.');
 
-        setStatus(result.message);
+        setStatus('');
         form.reset();
-        window.setTimeout(closeConsultModal, 1200);
+        form.hidden = true;
+        if (consultSuccessPopup) {
+          consultSuccessPopup.hidden = false;
+          consultSuccessPopup.focus();
+        }
+        window.setTimeout(closeConsultModal, 3500);
       } catch (error) {
         setStatus(error.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.', true);
       } finally {
