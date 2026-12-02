@@ -313,7 +313,9 @@ trap rollback ERR
 echo "[deploy] fetching origin/$BRANCH as $DEPLOY_USER"
 git_www fetch --prune origin "$BRANCH"
 
-REMOTE_PROTECTED_CHANGES="$(git_www diff --name-only "HEAD..origin/$BRANCH" -- "$ENV_FILE" .env '.env.*' .htaccess || true)"
+# `.env.example` is a tracked template and is intentionally deployed. Protect
+# the production env files while excluding that safe sample file.
+REMOTE_PROTECTED_CHANGES="$(git_www diff --name-only "HEAD..origin/$BRANCH" -- "$ENV_FILE" .env '.env.*' ':(exclude).env.example' .htaccess || true)"
 [[ -z "$REMOTE_PROTECTED_CHANGES" ]] || die "Remote commit changes protected production files: $REMOTE_PROTECTED_CHANGES"
 
 PREVIOUS_COMMIT="$(git_www rev-parse HEAD)"
