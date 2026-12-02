@@ -799,6 +799,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function openConsultModal(e) {
     if (e) e.preventDefault();
     if (consultModal) {
+      const status = consultForm?.querySelector('[data-form-status]');
+      if (status) {
+        status.hidden = true;
+        status.textContent = '';
+      }
       consultModal.classList.add('active');
       document.body.classList.add('drawer-open');
     }
@@ -878,42 +883,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  if (consultForm) {
-    consultForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = consultForm.querySelector('button[type="submit"]');
+  document.querySelectorAll('[data-consultation-form]').forEach(form => {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const status = form.querySelector('[data-form-status]');
+    if (!submitBtn || form.dataset.submitBound === 'true') return;
+    form.dataset.submitBound = 'true';
+
+    const setStatus = (message, isError = false) => {
+      if (!status) return;
+      status.hidden = !message;
+      status.textContent = message;
+      status.style.color = isError ? '#e5b2a9' : 'var(--text-on-dark-muted)';
+    };
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
       const originalText = submitBtn.textContent;
       submitBtn.textContent = 'Đang gửi thông tin...';
       submitBtn.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      setStatus('Đang gửi yêu cầu...');
 
-      const formData = {
-        fullname: consultForm.fullname.value,
-        phone: consultForm.phone.value,
-        service: consultForm.service ? consultForm.service.value : '',
-        message: consultForm.message ? consultForm.message.value : ''
-      };
+      const payload = Object.fromEntries(new FormData(form).entries());
+      payload.source = form.dataset.formSource || 'Popup tư vấn';
+      payload.formType = 'consultation';
+      payload.pageUrl = window.location.href;
 
       try {
-        const res = await fetch('/api/contact', {
+        const response = await fetch('/api/contact', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
         });
+        let result = {};
+        try { result = await response.json(); } catch (_) { /* Keep the generic error below. */ }
+        if (!response.ok || !result.success) throw new Error(result.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.');
 
-        const data = await res.json();
-        alert(data.message || 'Cảm ơn bạn đã gửi thông tin!');
-        consultForm.reset();
-        closeConsultModal();
-      } catch (err) {
-        alert('Cảm ơn quý khách! Chúng tôi đã tiếp nhận yêu cầu.');
-        consultForm.reset();
-        closeConsultModal();
+        setStatus(result.message);
+        form.reset();
+        window.setTimeout(closeConsultModal, 1200);
+      } catch (error) {
+        setStatus(error.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.', true);
       } finally {
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
+        form.setAttribute('aria-busy', 'false');
       }
     });
-  }
+  });
 
   // 5. STICKY HEADER ON SCROLL
   const header = document.querySelector('.site-header');

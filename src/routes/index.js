@@ -13,6 +13,8 @@ const authController = require("../controllers/authController");
 const quotePageController = require("../controllers/quotePageController");
 const homeImageController = require('../controllers/homeImageController');
 const contentController = require('../controllers/contentController');
+const consultationController = require('../controllers/consultationController');
+const { consultationRateLimit } = require('../middleware/consultationRateLimit');
 const navigationData = require('../data/navigationData');
 const {
   PROJECT_CATEGORY_PATHS,
@@ -221,14 +223,8 @@ router.get('/api/careers/:id', contentController.getPublicCareer);
 router.post("/api/upload", authenticateAdmin, uploadController.uploadSingleMiddleware, uploadController.handleImageUpload);
 router.post("/api/recruitment/upload", authenticateAdmin, uploadController.uploadSingleMiddleware, uploadController.handleImageUpload);
 
-// API endpoint for contact form submission
-router.post("/api/contact", (req, res) => {
-  const { fullname, phone, service, message } = req.body;
-  console.log("Contact Request Received:", { fullname, phone, service, message });
-  return res.json({
-    success: true,
-    message: "Cảm ơn quý khách! LUXURY HOME đã nhận thông tin tư vấn và sẽ liên hệ trong 15 phút."
-  });
-});
+// Public consultation/contact submission. All customer-facing forms use this
+// endpoint so validation, anti-spam checks and SMTP delivery stay consistent.
+router.post("/api/contact", consultationRateLimit, consultationController.submit);
 
 module.exports = router;
