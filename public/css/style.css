@@ -29235,3 +29235,22 @@ main.project-detail-page .project-gallery-thumbnails>.project-gallery-thumbnail>
     z-index: 2 !important;
   }
 }
+
+/* Keep the mobile bottom contact bar out of the way while the navigation
+   drawer is open. This rule is intentionally placed after the widget's
+   mobile positioning rules so its hidden state wins the cascade. */
+@media (max-width: 767px) {
+  body.drawer-open .quick-contact-widget {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(110%) !important;
+  }
+
+  body:has(.mobile-drawer.active) .quick-contact-widget {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(110%) !important;
+  }
+}
