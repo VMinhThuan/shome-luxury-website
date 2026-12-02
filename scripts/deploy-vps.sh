@@ -271,6 +271,12 @@ check_http() {
   return 1
 }
 
+verify_production_smtp() {
+  [[ -f "$APP_DIR/scripts/verify-smtp.js" ]] || die "SMTP verification script is missing after source update"
+  echo "[deploy] verifying production SMTP configuration and authentication"
+  run_as_deploy_user "$NODE_BIN" "$APP_DIR/scripts/verify-smtp.js"
+}
+
 rollback() {
   local exit_code=$?
   trap - ERR
@@ -333,6 +339,7 @@ else
 fi
 
 assert_protected_files_unchanged
+verify_production_smtp
 restart_aapanel_project
 wait_for_service "$CURRENT_PID"
 check_http "frontend" "$HEALTHCHECK_URL" '^[23][0-9][0-9]$'

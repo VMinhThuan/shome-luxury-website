@@ -51,6 +51,10 @@ app.get("/api/facebook/posts", facebookController.getPosts);
 
 // Serverless DB Connection Middleware (Ensures MongoDB is connected before routes run)
 app.use(async (req, res, next) => {
+    // Consultation submissions only need SMTP. Keeping this endpoint
+    // independent from MongoDB lets a customer reach the business even when
+    // the content database is temporarily unavailable.
+    if (req.method === "POST" && req.path === "/api/contact") return next();
   try {
     await connectDB();
     next();
