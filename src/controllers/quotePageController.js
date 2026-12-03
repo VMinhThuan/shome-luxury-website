@@ -24,6 +24,7 @@ const QUOTE_CATEGORY_LABELS = {
 // include a category query or a category slug in the URL.
 const DEFAULT_QUOTE_CATEGORY = 'tk-nt-chung-cu';
 const MAX_QUOTE_PROJECTS = 5;
+const MAX_OVERVIEW_PROJECTS = 9;
 const isQuoteCategoryCode = value => /^tk-[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(String(value || ''));
 const isFalseFlag = value => value === false || value === 'false' || value === 0 || value === '0';
 const isPublishedProject = project => project?.status === 'published' && !isFalseFlag(project?.isPublished);
@@ -235,6 +236,18 @@ class QuotePageController {
     return projects.slice(0, desktopProjectLimit);
   }
 
+  async getOverviewProjects(categoryCode = DEFAULT_QUOTE_CATEGORY) {
+    const result = await projectService.getProjects({
+      category: categoryCode,
+      status: 'published',
+      isVisible: true,
+      limit: MAX_OVERVIEW_PROJECTS,
+      sort: 'order',
+      compact: false
+    });
+    return (result.projects || []).slice(0, MAX_OVERVIEW_PROJECTS);
+  }
+
   async getLegacyQuoteProjectIds(categoryCode) {
     const highlighted = await projectService.getProjects({
       category: categoryCode,
@@ -387,12 +400,15 @@ class QuotePageController {
         return res.redirect('/');
       }
       const sections = quotePage.sections || quotePageDefaults;
-      const highlightProjects = await this.getHighlightedProjects(selectedCategory?.code || rawCategory, sections);
+      const categoryCode = selectedCategory?.code || rawCategory;
+      const [highlightProjects, overviewProjects] = await Promise.all([
+        this.getHighlightedProjects(categoryCode, sections),
+        this.getOverviewProjects(categoryCode)
+      ]);
       const selectedName = selectedCategory?.name?.replace(/^Thiết kế\s+/i, '') || '';
       const isInterior = /^nội thất\b/i.test(selectedName);
       const quoteTitle = `${selectedName.replace(/^(nội thất|kiến trúc)\s+/i, '')} trọn gói`;
       const quoteScript = isInterior ? 'Nội thất' : 'Kiến trúc';
-      const categoryCode = selectedCategory?.code || rawCategory;
       const categoryLabel = QUOTE_CATEGORY_LABELS[categoryCode];
       // The project sections show the leaf menu name, rather than a fixed
       // apartment label, for every selected quotation category.
@@ -415,6 +431,7 @@ class QuotePageController {
         navigation,
         sections,
         highlightProjects,
+        overviewProjects,
         selectedCategory,
         categoryQuery: rawCategory,
         quoteTitle,

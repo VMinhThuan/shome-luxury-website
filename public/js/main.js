@@ -844,10 +844,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeConsultModal);
   if (consultModal) {
-    consultModal.addEventListener('click', (e) => {
-      if (e.target === consultModal) closeConsultModal();
-    });
-
     const modalInputs = consultModal.querySelectorAll('input, select, textarea');
     modalInputs.forEach(input => {
       input.addEventListener('focus', () => {
@@ -941,7 +937,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const normalizedPhone = phoneInput.value.trim().replace(/[\s().-]/g, '');
       const message = !normalizedPhone
         ? 'Vui lòng nhập số điện thoại.'
-        : (/^(?:0|84|\+84)\d{9,10}$/.test(normalizedPhone) ? '' : 'Số điện thoại không hợp lệ.');
+        : (/^0\d{9}$/.test(normalizedPhone) ? '' : 'Số điện thoại không hợp lệ.');
       setPhoneError(message);
       return !message;
     };

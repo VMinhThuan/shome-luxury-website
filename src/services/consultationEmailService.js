@@ -27,7 +27,7 @@ function normalizePhone(value) {
 }
 
 function isValidPhone(value) {
-  return /^(?:0|84|\+84)\d{9,10}$/.test(normalizePhone(value));
+  return /^0\d{9}$/.test(normalizePhone(value));
 }
 
 function isValidEmail(value) {

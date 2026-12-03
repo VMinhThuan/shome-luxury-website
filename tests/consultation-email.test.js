@@ -20,6 +20,7 @@ const payload = normalizeConsultationPayload({
 
 assert.deepStrictEqual(validateConsultationPayload(payload), {});
 assert.ok(validateConsultationPayload(normalizeConsultationPayload({ fullname: 'A', phone: '123' })).phone);
+assert.ok(validateConsultationPayload(normalizeConsultationPayload({ fullname: 'A', phone: '09888888888' })).phone);
 assert.ok(validateConsultationPayload(normalizeConsultationPayload({ fullname: 'A', phone: '0988888888', email: 'bad-email' })).email);
 
 const email = renderConsultationEmail(payload, {

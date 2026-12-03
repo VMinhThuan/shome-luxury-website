@@ -2908,8 +2908,58 @@
       .quote-page .quote-project-gallery-modal .quote-project-gallery-control.previous { left: .55rem !important; }
       .quote-page .quote-project-gallery-modal .quote-project-gallery-control.next { right: .55rem !important; }
     }
+
+    /* Keep the “Các công trình tiêu biểu” heading in the same visual rhythm
+       as the real-project video heading below it. */
+    @media (min-width: 768px) {
+      .quote-page #cong-trinh-thiet-ke-moi .quote-featured-heading {
+        max-width: 940px;
+        margin: 0 auto clamp(1.5rem, 3vw, 2.5rem);
+      }
+      .quote-page #cong-trinh-thiet-ke-moi .quote-featured-heading h2 {
+        margin: .2rem 0 0 !important;
+        font-size: clamp(1.8rem, 4.5vw, 3.6rem) !important;
+        font-weight: 800 !important;
+        letter-spacing: -.055em !important;
+        line-height: 1.15 !important;
+        text-transform: none !important;
+      }
+      .quote-page #cong-trinh-thiet-ke-moi .quote-featured-heading h2 em {
+        margin-left: .32em !important;
+        font-size: 1em !important;
+        line-height: 1.15 !important;
+        vertical-align: baseline;
+      }
+      .quote-page #cong-trinh-thiet-ke-moi .quote-featured-heading strong {
+        max-width: 720px;
+        margin: .35rem auto 0 !important;
+        color: #7a7067 !important;
+        font-size: clamp(.76rem, 1.4vw, 1rem) !important;
+        font-weight: 400 !important;
+        line-height: 1.55 !important;
+      }
+    }
+
+    /* Add the supporting line below “Một số công trình tiêu biểu” and use
+       the same heading rhythm as the real-project video section. */
+    .quote-page .quote-category-overview .quote-featured-heading {
+      max-width: 940px;
+      margin: 0 auto clamp(1.5rem, 3vw, 2.5rem);
+    }
+    .quote-page .quote-category-overview .quote-featured-heading h2 {
+      margin: .2rem 0 0 !important;
+    }
+    .quote-page .quote-category-overview .quote-featured-heading strong {
+      display: block !important;
+      max-width: 720px;
+      margin: .35rem auto 0 !important;
+      color: #7a7067 !important;
+      font-size: clamp(.76rem, 1.4vw, 1rem) !important;
+      font-weight: 400 !important;
+      line-height: 1.55 !important;
+    }
   </style>
-  <script src="/js/main.js?v=2.0.57" defer></script>
+  <script src="/js/main.js?v=2.0.58" defer></script>
     <script src="/js/quote-page.js?v=1.2.49" defer></script>
 </head>
 <body>
@@ -3017,12 +3067,12 @@
       <section class="quote-section quote-category-section quote-category-overview" id="cong-trinh-thiet-ke">
         <div class="container">
           <header class="quote-featured-heading">
-            <h2>Một số công trình <em>tiêu biểu</em></h2>
+            <h2>Các công trình đã <em>thi công</em></h2>
             <strong>Các công trình <%= quoteScript.toLowerCase() %> <%= featuredCategoryName.toLowerCase() %> được hoàn thiện chỉnh chu, tối ưu công năng và thẩm mỹ.</strong>
           </header>
-          <% if (highlightProjects.length) { %>
+          <% if (overviewProjects.length) { %>
             <div class="quote-featured-project-list">
-              <% highlightProjects.slice(0, 9).forEach((project, index) => {
+              <% overviewProjects.slice(0, 9).forEach((project, index) => {
                    const projectImage = project.thumbnail || (Array.isArray(project.gallery) ? project.gallery[0] : '') || '';
                    const galleryImages = [...new Set((Array.isArray(project.gallery) && project.gallery.length ? project.gallery : [projectImage]).filter(Boolean))];
                    const rawCost = String(project.cost ?? '').trim();
