@@ -2958,6 +2958,12 @@
       font-weight: 400 !important;
       line-height: 1.55 !important;
     }
+    @media (min-width: 768px) {
+      .quote-page .quote-category-overview .quote-featured-heading strong {
+        max-width: 1000px;
+        white-space: nowrap;
+      }
+    }
   </style>
   <script src="/js/main.js?v=2.0.58" defer></script>
     <script src="/js/quote-page.js?v=1.2.49" defer></script>
@@ -3151,7 +3157,7 @@
     <% if (selectedCategory) { %>
       <section class="quote-section quote-category-section" id="cong-trinh-thiet-ke-moi">
         <div class="container">
-          <header class="quote-featured-heading"><h2>Các công trình <em>tiêu biểu</em></h2><strong>Các công trình <%= quoteScript.toLowerCase() %> <%= featuredCategoryName.toLowerCase() %> được hoàn thiện chỉnh chu, tối ưu công năng và thẩm mỹ.</strong></header>
+          <header class="quote-featured-heading"><h2>Các công trình <em>tiêu biểu</em></h2><strong>Khám phá những không gian được thiết kế chỉn chu, cân bằng công năng và thẩm mỹ theo dấu ấn riêng của gia chủ.</strong></header>
           <% if (highlightProjects.length) { %>
             <div class="quote-featured-project-list">
               <% highlightProjects.slice(0, 5).forEach((project, index) => {
