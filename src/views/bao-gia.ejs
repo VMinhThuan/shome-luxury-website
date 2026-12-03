@@ -1121,7 +1121,7 @@
       object-fit: cover;
     }
 
-    /* Hiển thị 2 hàng 3 card (tổng 6 card) trên web, 3 card trên mobile cho section công trình chung cư nổi bật */
+    /* Overview cards use a responsive 3-column web grid and keep six cards on mobile. */
     .quote-page .quote-featured-project-list {
       display: grid;
       width: 100%;
@@ -1130,7 +1130,7 @@
       margin: 0 auto;
     }
     @media (max-width: 767px) {
-      .quote-page .quote-featured-project-list .quote-featured-project-card:nth-child(n+6) {
+      .quote-page .quote-featured-project-list .quote-featured-project-card:nth-child(n+7) {
         display: none !important;
       }
 

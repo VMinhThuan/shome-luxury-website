@@ -240,7 +240,6 @@ class QuotePageController {
     const result = await projectService.getProjects({
       category: categoryCode,
       status: 'published',
-      isVisible: true,
       limit: MAX_OVERVIEW_PROJECTS,
       sort: 'order',
       compact: false
