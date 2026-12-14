@@ -17,6 +17,15 @@ const allConfiguredSlots = [...slots, ...subpageSlots];
 const slotByKey = new Map(allConfiguredSlots.map(slot => [slot.image_key, slot]));
 const publicDirectory = path.resolve(__dirname, '../../public');
 
+// Homepage/admin image slots are often typography-heavy banners. Keep the
+// uploaded pixels lossless after the existing 2K max-edge resize so fine text
+// and customer-provided artwork do not soften during WebP conversion.
+const ADMIN_IMAGE_PROCESSING_OPTIONS = Object.freeze({
+  webp_lossless: 'true',
+  quality: '100',
+  sharpness: '100'
+});
+
 // These benefit icons keep their website defaults and are no longer
 // replaceable from the image-management screen.
 const HIDDEN_ADMIN_IMAGE_KEYS = new Set([
@@ -209,7 +218,7 @@ const allRecords = async () => {
 exports.previewImage = async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'Vui lòng chọn ảnh JPG, PNG hoặc WebP để xem trước.' });
-    const processed = await processImageBuffer(req.file.buffer);
+    const processed = await processImageBuffer(req.file.buffer, ADMIN_IMAGE_PROCESSING_OPTIONS);
     res.set({
       'Content-Type': processed.optimized.contentType,
       'Content-Length': String(processed.optimized.bytes),
@@ -327,7 +336,7 @@ exports.updateImage = async (req, res, next) => {
     const variant = req.body?.variant === 'mobile' && slot.section_key === 'hero' ? 'mobile' : 'desktop';
 
     const folder = `shome-luxury/${slot.page_key || 'general'}`;
-    const processed = await processImageBuffer(req.file.buffer);
+    const processed = await processImageBuffer(req.file.buffer, ADMIN_IMAGE_PROCESSING_OPTIONS);
     // Cloudinary receives the already-processed WebP directly. All slots,
     // including legacy background and hero slots, use the same 2K rule.
     uploaded = await uploadToCloudinary(processed.buffer, folder, { format: processed.optimized.format });

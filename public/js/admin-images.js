@@ -559,7 +559,7 @@
     if (isResponsiveBanner) article.dataset.responsiveBanner = 'true';
 
     const formatNumber = value => Number(value || 0).toLocaleString('vi-VN');
-    const uploadRule = 'Cạnh dài tối đa 2.048 px · giữ nguyên tỷ lệ · không phóng to ảnh nhỏ · WebP';
+    const uploadRule = 'Cạnh dài tối đa 2.048 px · giữ nguyên tỷ lệ · không phóng to ảnh nhỏ · WebP lossless · giữ chất lượng gốc';
 
     const createVariantEditor = variant => {
       const isMobileVariant = variant === 'mobile';
