@@ -23201,6 +23201,12 @@ main :is(.project-types-title .title-main,
   background: #fff;
 }
 
+/* Let feedback cards sit directly on the section surface instead of creating
+   separate white panels behind each testimonial. */
+.customer-stories-section .customer-testimonial-card {
+  background: transparent !important;
+}
+
 .home-page .customer-testimonial-card::before {
   display: none;
 }
@@ -27955,9 +27961,12 @@ main.project-detail-page .project-detail-summary {
   }
 
   .site-footer .footer-factory-list li>span {
+    display: block !important;
     min-width: 0 !important;
-    white-space: nowrap !important;
-    overflow-wrap: normal !important;
+    flex: 1 1 auto !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
   }
 }
 
