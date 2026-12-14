@@ -22523,6 +22523,86 @@ main :is(.text-accent-brown,
   letter-spacing: .04em;
 }
 
+/* Customer feedback polish: keep the testimonial composition airy and white.
+   Everything is scoped to this section so the shared carousel primitives keep
+   their existing treatment everywhere else. */
+.booking-testimonial,
+.booking-testimonial > .container,
+.booking-testimonial .testimonial-heading,
+.booking-testimonial .testimonial-slider-wrapper,
+.booking-testimonial .testimonial-slider,
+.booking-testimonial .testimonial-dots {
+  box-shadow: none !important;
+}
+
+.booking-testimonial {
+  background: #fff !important;
+}
+
+.booking-testimonial > .container,
+.booking-testimonial .testimonial-heading,
+.booking-testimonial .testimonial-slider-wrapper,
+.booking-testimonial .testimonial-slider,
+.booking-testimonial .testimonial-dots {
+  background: transparent !important;
+}
+
+.booking-testimonial {
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.booking-testimonial .testimonial-heading {
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.booking-testimonial .testimonial-slider-wrapper {
+  max-width: none;
+  border: 0;
+  padding: 0 !important;
+}
+
+.booking-testimonial .testimonial-slider {
+  gap: clamp(.9rem, 1.5vw, 1.25rem) !important;
+  padding: 0 0 .25rem !important;
+  border: 0;
+}
+
+.booking-testimonial .testimonial-card-zalo {
+  border: 1px solid #e5c982 !important;
+  box-shadow: none !important;
+}
+
+.booking-testimonial .testimonial-zalo-proof {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.booking-testimonial .testimonial-zalo-proof img {
+  border: 0;
+  box-shadow: none;
+}
+
+.booking-testimonial .testimonial-dots {
+  gap: .6rem;
+  padding: 1.25rem 0 0;
+  border: 0;
+}
+
+.booking-testimonial .testimonial-dot {
+  border: 0 !important;
+  background: #e1e4e8 !important;
+  box-shadow: none !important;
+}
+
+.booking-testimonial .testimonial-dot.is-active,
+.booking-testimonial .testimonial-dot[aria-current="true"] {
+  border: 1px solid #a67b2c !important;
+  background: #d2a044 !important;
+  box-shadow: none !important;
+}
+
 @media (max-width: 767px) {
   .booking-testimonial .testimonial-card-zalo {
     grid-template-columns: minmax(0, 1fr) 118px;
