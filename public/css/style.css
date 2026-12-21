@@ -215,7 +215,9 @@ ol {
 .font-script {
   font-family: var(--font-script);
   color: var(--accent-gold);
-  font-weight: 700;
+  /* The self-hosted brand signature is a regular, fine-stroke font. A bold
+     weight makes browsers synthesize thicker strokes across every page. */
+  font-weight: 400;
 }
 
 .container {
@@ -4190,7 +4192,7 @@ ol {
   font-size: clamp(1.75rem, 5.5vw, 3.6rem);
   color: var(--accent-gold);
   line-height: 1.15;
-  font-weight: 600;
+  font-weight: 400;
   margin: 0.15rem 0 0 0;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);
   letter-spacing: 0.01em;
@@ -4261,7 +4263,7 @@ ol {
   color: var(--accent-gold);
   line-height: 1.35;
   margin-bottom: 0.65rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 @media (min-width: 480px) {
@@ -28375,11 +28377,11 @@ main :is(h1 em,
   .hero-script-eyebrow,
   .font-script) {
   color: #D2A044 !important;
-  font-weight: 700 !important;
-  font-synthesis: weight !important;
-  -webkit-text-stroke: .45px currentColor !important;
-  text-stroke: .45px currentColor !important;
-  text-shadow: 0 0 .2px currentColor !important;
+  font-weight: 400 !important;
+  font-synthesis: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-stroke: 0 !important;
+  text-shadow: none !important;
 }
 
 /* Final project-detail title size: this rule intentionally stays last so
