@@ -59,6 +59,7 @@
     line-height: 1.35;
   }
 }
+
 :root {
   /* Color Palette */
   --bg-primary: #FAF9F6;
@@ -29453,4 +29454,16 @@ main.project-detail-page .project-gallery-thumbnails>.project-gallery-thumbnail>
     pointer-events: none !important;
     transform: translateY(110%) !important;
   }
+}
+
+/* Brand signature titles use the real light stroke from the self-hosted
+   font. Older page rules added synthetic bold and text outlines, so keep
+   this final shared rule after every component override. */
+main :is(.font-script, [class^="script-"], [class*="-script-"], [class$="-script"], h1 em, h2 em) {
+  font-family: var(--font-script) !important;
+  font-weight: 400 !important;
+  font-synthesis: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-stroke: 0 !important;
+  text-shadow: none !important;
 }
