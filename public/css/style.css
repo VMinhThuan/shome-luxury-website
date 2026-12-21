@@ -22961,7 +22961,7 @@ main :is(.section-title,
   text-transform: uppercase !important;
 }
 
-main :is(.font-script, [class^="script-"], [class*="-script-"], [class$="-script"], h1 em, h2 em) {
+main :is(.font-script, [class^="script-"], [class*="-script-"], [class$="-script"], [class$="-title-accent"], [class$="-title-script"], [class$="-accent"], h1 em, h2 em) {
   text-transform: none !important;
 }
 
