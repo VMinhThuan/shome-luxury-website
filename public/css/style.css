@@ -29472,3 +29472,14 @@ main :is(.font-script, [class^="script-"], [class*="-script-"], [class$="-script
   text-stroke: 0 !important;
   text-shadow: none !important;
 }
+
+/* Keep the project type title's handwritten “Thiết kế” at the same light
+   signature weight as the other gold script headings. */
+main .project-types-title .title-script {
+  font-family: var(--font-script) !important;
+  font-weight: 400 !important;
+  font-synthesis: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-stroke: 0 !important;
+  text-shadow: none !important;
+}
