@@ -23461,13 +23461,18 @@ main :is(.eyebrow,
   font-weight: 500 !important;
 }
 
-/* The booking estimate's gold line is a brand heading, not handwritten copy. */
+/* Match the booking estimate's gold line to the signature “Quy trình” title. */
 .booking-estimate-header h2 em {
-  font-family: var(--font-heading) !important;
-  font-weight: 800 !important;
-  font-synthesis: none;
+  font-family: var(--font-script) !important;
+  font-size: var(--fs-section-title) !important;
+  font-weight: 400 !important;
+  font-synthesis: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.1 !important;
+  text-transform: none !important;
   -webkit-text-stroke: 0 !important;
   text-stroke: 0 !important;
+  text-shadow: none !important;
 }
 
 /* Hero banner handwritten script subtitles: maintain elegant, refined signature stroke matching homepage banner */
