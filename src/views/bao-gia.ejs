@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&family=Great+Vibes&family=Alex+Brush&display=swap" rel="stylesheet" />
   <link rel="preload" href="/fonts/NVNMotherlandSignature-Reg.woff2?v=6.8.129" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/css/style.css?v=6.8.276" />
+  <link rel="stylesheet" href="/css/style.css?v=6.8.277" />
     <script src="/js/project-gallery-lightbox.js?v=1.0.43" defer></script>
   <style>
     /* Alternating section backgrounds on quote page handled by style.css design system */
@@ -2991,6 +2991,14 @@
       -webkit-text-stroke: 0 !important;
       text-stroke: 0 !important;
       text-shadow: none !important;
+    }
+
+    /* Match the mobile consultation CTA heading to the FAQ heading above. */
+    @media (max-width: 767px) {
+      .quote-page .home-faq-cta h3 {
+        font-size: clamp(1.05rem, 5vw, 1.5rem) !important;
+        line-height: 1.2 !important;
+      }
     }
   </style>
   <script src="/js/main.js?v=2.0.58" defer></script>
