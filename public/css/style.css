@@ -12,7 +12,9 @@
   src: url('/fonts/NVNMotherlandSignature-Reg.woff2?v=6.8.129') format('woff2');
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  /* Avoid painting a fallback script face that visibly jumps on hard refresh.
+     Public page templates preload this local font before the stylesheet. */
+  font-display: block;
 }
 /* Keep the original Xưởng sản xuất banner composition independent of the
    homepage hero. This only applies on phone-sized screens. */
